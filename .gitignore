@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database
+saveur.db
+saveur.db-wal
+saveur.db-shm
+
+# Backups/Zips
+*.zip
+
+# Environments
+.env
+venv/
+env/

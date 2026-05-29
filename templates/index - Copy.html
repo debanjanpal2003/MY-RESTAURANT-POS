@@ -1,0 +1,2864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>SAVEUR — Restaurant OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d0c0a;--ink2:#1c1b17;--ink3:#2d2c26;--line:#3a3930;--line2:#4a4940;--mute:#7a7860;--mute2:#9a9880;--pale:#c8c4b0;--cream:#f0ece0;--gold:#d4a843;--gold2:#b8922e;--gold-glow:rgba(212,168,67,.18);--ember:#c85a2a;--sage:#5a9068;--sky:#4a7ab5;--rose:#b84a5a;--amber:#c87a2a;--r:14px;--r2:10px;--shadow:0 4px 24px rgba(0,0,0,.55);--ff-d:'Cormorant Garamond',serif;--ff-b:'Outfit',sans-serif;--ff-m:'Fira Code',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--ff-b);background:var(--ink);color:var(--cream);min-height:100vh;overflow-x:hidden}
+input,select,textarea,button{font-family:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--ink2)}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+
+#welcome{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:900;background:radial-gradient(ellipse 80% 70% at 40% 30%,#1a1710 0%,var(--ink) 65%);overflow:hidden}
+.welcome-bg{position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(58,57,48,.3) 39px,rgba(58,57,48,.3) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(58,57,48,.3) 39px,rgba(58,57,48,.3) 40px);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,black,transparent)}
+.welcome-halo{position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,67,.08) 0%,transparent 65%);animation:halo 5s ease-in-out infinite alternate}
+@keyframes halo{0%{transform:scale(.9) rotate(-5deg)}100%{transform:scale(1.1) rotate(5deg)}}
+.w-inner{position:relative;text-align:center;padding:2rem 1.5rem;max-width:680px;width:100%}
+.w-eyebrow{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--ink2),var(--ink3));border:1px solid var(--line);border-radius:50px;padding:6px 18px;margin-bottom:1.8rem;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-family:var(--ff-m)}
+.w-eyebrow::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--sage);box-shadow:0 0 8px var(--sage);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.w-title{font-family:var(--ff-d);font-size:clamp(64px,12vw,128px);font-weight:700;line-height:.88;letter-spacing:-3px;background:linear-gradient(160deg,var(--cream) 0%,var(--gold) 45%,#9a7020 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.4rem}
+.w-tagline{font-size:13px;color:var(--mute2);letter-spacing:4px;text-transform:uppercase;margin-bottom:3.5rem}
+.role-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:480px;margin:0 auto}
+@media(min-width:560px){.role-cards{grid-template-columns:repeat(4,1fr)}}
+.role-card{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:22px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;transition:all .35s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden;cursor:pointer}
+.role-card::after{content:'';position:absolute;inset:0;border-radius:var(--r);background:var(--rc,var(--gold-glow));opacity:0;transition:opacity .3s}
+.role-card:hover{border-color:var(--rc-border,var(--gold));transform:translateY(-5px);box-shadow:0 16px 48px rgba(0,0,0,.5)}
+.role-card:hover::after{opacity:1}
+.role-card-icon{font-size:28px;z-index:1}
+.role-card-name{font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute2);z-index:1}
+.role-card-desc{font-size:10px;color:var(--mute);text-align:center;z-index:1}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(12px);z-index:2000;display:flex;align-items:flex-end;justify-content:center;padding:0;animation:fadeIn .2s ease}
+@media(min-width:600px){.overlay{align-items:center}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{background:var(--ink2);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:2rem 1.75rem 2.5rem;width:100%;max-width:460px;animation:sheetUp .35s cubic-bezier(.34,1.4,.64,1);position:relative;max-height:92vh;overflow-y:auto}
+@media(min-width:600px){.sheet{border-radius:20px;padding:2.25rem 2rem}}
+@keyframes sheetUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+.sheet-handle{width:40px;height:4px;background:var(--line2);border-radius:4px;margin:0 auto 1.5rem}
+@media(min-width:600px){.sheet-handle{display:none}}
+.sheet-title{font-family:var(--ff-d);font-size:26px;font-weight:700;margin-bottom:.25rem}
+.sheet-sub{font-size:13px;color:var(--mute2);margin-bottom:1.5rem}
+
+.fgroup{margin-bottom:1rem}
+.flabel{display:block;font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.finput{width:100%;background:var(--ink3);border:1px solid var(--line);border-radius:var(--r2);padding:11px 14px;color:var(--cream);font-size:15px;outline:none;transition:border-color .2s}
+.finput:focus{border-color:var(--gold)}
+.finput::placeholder{color:var(--mute)}
+.fselect{width:100%;background:var(--ink3);border:1px solid var(--line);border-radius:var(--r2);padding:11px 14px;color:var(--cream);font-size:15px;outline:none;appearance:none;cursor:pointer;transition:border-color .2s}
+.fselect:focus{border-color:var(--gold)}
+.fselect option{background:var(--ink2)}
+.ftextarea{width:100%;background:var(--ink3);border:1px solid var(--line);border-radius:var(--r2);padding:11px 14px;color:var(--cream);font-size:14px;outline:none;resize:vertical;min-height:80px;transition:border-color .2s}
+.ftextarea:focus{border-color:var(--gold)}
+.frow{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 18px;border-radius:var(--r2);font-size:13px;font-weight:600;border:none;transition:all .2s;white-space:nowrap;letter-spacing:.3px}
+.btn-full{width:100%;padding:13px}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:8px}
+.btn-xs{padding:5px 10px;font-size:11px;border-radius:6px}
+.btn-gold{background:var(--gold);color:var(--ink)}.btn-gold:hover{background:#e0b84a;box-shadow:0 4px 20px rgba(212,168,67,.3);transform:translateY(-1px)}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--mute2)}.btn-ghost:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-glow)}
+.btn-ember{background:var(--ember);color:#fff}.btn-ember:hover{background:#e06030}
+.btn-sage{background:var(--sage);color:#fff}.btn-sage:hover{background:#6aa878}
+.btn-sky{background:var(--sky);color:#fff}.btn-sky:hover{background:#5888c4}
+.btn-rose{background:var(--rose);color:#fff}.btn-rose:hover{background:#c85a6a}
+.btn-amber{background:var(--amber);color:#fff}.btn-amber:hover{background:#da8830}
+.btn-danger{background:#7a2020;border:1px solid #a03030;color:#ff9090}.btn-danger:hover{background:#922525}
+
+#app{display:none;flex-direction:column;min-height:100vh}
+.topbar{background:var(--ink2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100}
+.topbar-row1{display:flex;align-items:center;justify-content:space-between;padding:.65rem 1.1rem;gap:.75rem}
+.tb-logo{font-family:var(--ff-d);font-size:22px;font-weight:700;color:var(--gold);letter-spacing:-1px;flex-shrink:0}
+.tb-session{flex:1;min-width:0;font-family:var(--ff-m);font-size:9px;color:var(--mute);background:var(--ink3);border:1px solid var(--line);border-radius:6px;padding:4px 9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:none}
+.tb-user{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.tb-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2px solid var(--line2);flex-shrink:0}
+.tb-uname{font-size:13px;font-weight:600;line-height:1.2}
+.tb-urole{font-size:10px;color:var(--mute2);text-transform:uppercase;letter-spacing:1px}
+.tb-uinfo{display:none}
+@media(min-width:480px){.tb-uinfo{display:block}}
+.tb-signout{background:var(--ink3);border:1px solid var(--line);color:var(--mute2);padding:6px 11px;border-radius:7px;font-size:11px;font-weight:600;transition:all .2s}
+.tb-signout:hover{border-color:var(--rose);color:var(--rose)}
+.tabsbar{display:flex;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line);padding:0 .75rem}
+.tabsbar::-webkit-scrollbar{display:none}
+.tabitem{background:none;border:none;color:var(--mute2);padding:9px 14px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-1px;display:flex;align-items:center;gap:5px;letter-spacing:.3px}
+.tabitem:hover{color:var(--cream)}
+.tabitem.on{color:var(--gold);border-bottom-color:var(--gold)}
+.tab-badge{background:var(--ember);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;min-width:16px;text-align:center}
+.app-body{flex:1;padding:1.1rem;max-width:1280px;margin:0 auto;width:100%}
+.panel{display:none}
+.panel.on{display:block}
+
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:1.4rem}
+.scard{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem;position:relative;overflow:hidden}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--sc-color,var(--gold))}
+.sc-val{font-family:var(--ff-d);font-size:30px;font-weight:700;line-height:1;color:var(--sc-color,var(--gold));margin-bottom:4px}
+.sc-label{font-size:10px;color:var(--mute2);text-transform:uppercase;letter-spacing:1.5px;font-weight:600}
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:1rem}
+.card-hd{background:var(--ink3);border-bottom:1px solid var(--line);padding:.75rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.card-title{font-weight:700;font-size:15px}
+.card-body{padding:1rem}
+.card-body-bare{padding:0}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:.75rem;flex-wrap:wrap}
+.sh-title{font-family:var(--ff-d);font-size:22px;font-weight:700}
+.live-pill{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--sage);font-weight:700}
+.live-pill::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--sage);box-shadow:0 0 8px var(--sage);animation:blink 1.5s infinite}
+
+.dtable{width:100%;border-collapse:collapse;font-size:13px}
+.dtable th{background:var(--ink3);padding:8px 12px;text-align:left;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute2);border-bottom:1px solid var(--line)}
+.dtable td{padding:10px 12px;border-bottom:1px solid rgba(58,57,48,.3);vertical-align:middle}
+.dtable tr:last-child td{border-bottom:none}
+.dtable tr:hover td{background:rgba(58,57,48,.2)}
+
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.5px}
+.b-pending{background:rgba(200,122,42,.15);border:1px solid rgba(200,122,42,.3);color:var(--amber)}
+.b-approved{background:rgba(74,122,181,.15);border:1px solid rgba(74,122,181,.3);color:var(--sky)}
+.b-cooking{background:rgba(200,90,42,.2);border:1px solid rgba(200,90,42,.4);color:var(--ember);animation:pulse 2s infinite}
+.b-ready{background:rgba(90,144,104,.15);border:1px solid rgba(90,144,104,.3);color:var(--sage)}
+.b-served{background:rgba(90,144,104,.2);border:1px solid var(--sage);color:var(--sage)}
+.b-closed{background:rgba(122,120,96,.1);border:1px solid var(--line2);color:var(--mute2)}
+.b-offer{background:rgba(200,90,42,.15);border:1px solid rgba(200,90,42,.3);color:var(--ember)}
+.b-vip{background:rgba(212,168,67,.15);border:1px solid rgba(212,168,67,.3);color:var(--gold)}
+.b-partial{background:rgba(200,122,42,.12);border:1px solid rgba(200,122,42,.25);color:var(--amber)}
+.b-partial_ready{background:rgba(200,122,42,.12);border:1px solid rgba(200,122,42,.25);color:var(--amber)}
+.b-partial_served{background:rgba(74,122,181,.15);border:1px solid rgba(74,122,181,.3);color:var(--sky)}
+.b-combo{background:rgba(74,122,181,.15);border:1px solid rgba(74,122,181,.3);color:var(--sky)}
+.b-dispute{background:rgba(184,74,90,.15);border:1px solid rgba(184,74,90,.3);color:var(--rose)}
+
+.cat-pills{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px;margin-bottom:1rem;flex-wrap:wrap}
+.cpill{background:var(--ink2);border:1px solid var(--line);border-radius:20px;padding:6px 15px;font-size:12px;color:var(--mute2);cursor:pointer;white-space:nowrap;font-weight:600;transition:all .2s}
+.cpill:hover,.cpill.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.mcard{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:all .25s;position:relative}
+.mcard:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 32px rgba(0,0,0,.45)}
+.mcard.unavail{opacity:.45;pointer-events:none}
+.mcard-img{height:110px;display:flex;align-items:center;justify-content:center;font-size:40px;background:var(--ink3);border-bottom:1px solid var(--line)}
+.mcard-body{padding:12px}
+.mcard-name{font-weight:700;font-size:15px;margin-bottom:3px;cursor:pointer}
+.mcard-desc{font-size:12px;color:var(--mute2);margin-bottom:5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mcard-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.mcard-bot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mcard-price{font-family:var(--ff-m);font-size:16px;font-weight:600;color:var(--gold)}
+.mcard-price-orig{text-decoration:line-through;color:var(--mute);font-size:12px;margin-left:5px}
+.mcard-offer-strip{background:linear-gradient(90deg,var(--ember),#e06030);padding:5px 12px;font-size:10px;font-weight:700;color:#fff}
+.offer-tag{position:absolute;top:8px;right:8px;background:linear-gradient(135deg,var(--ember),#e06030);color:#fff;font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px}
+.qty-ctrl{display:flex;align-items:center;gap:7px}
+.qbtn{width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);background:var(--ink3);color:var(--cream);font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.qbtn:hover{border-color:var(--gold);color:var(--gold)}
+.qval{font-family:var(--ff-m);font-size:13px;font-weight:600;min-width:20px;text-align:center}
+
+.ocard{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden;transition:border-color .2s}
+.ocard:hover{border-color:var(--line2)}
+.ocard-hd{background:var(--ink3);padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.ocard-body{padding:10px 14px}
+.oid{font-family:var(--ff-m);font-size:11px;color:var(--gold);font-weight:600}
+.oitem{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(58,57,48,.35)}
+.oitem:last-child{border-bottom:none}
+.oitem-name{flex:1;font-size:13px;font-weight:500}
+.oitem-qty{font-size:11px;color:var(--mute2)}
+.oitem-price{font-family:var(--ff-m);font-size:12px;color:var(--gold);min-width:60px;text-align:right}
+
+.kticket{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.kt-hd{background:var(--ink3);padding:8px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.kt-timer{font-family:var(--ff-m);font-size:11px;color:var(--amber)}
+.kt-body{padding:10px 14px}
+.kt-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(58,57,48,.3);gap:8px;flex-wrap:wrap}
+.kt-item:last-child{border-bottom:none}
+.kt-iname{font-size:13px;font-weight:600}
+.kt-iqty{font-family:var(--ff-m);font-size:18px;font-weight:700;color:var(--gold)}
+
+.tmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px;margin-bottom:1.4rem}
+.tcell{background:var(--ink2);border:2px solid var(--line);border-radius:var(--r);padding:1rem;text-align:center;transition:all .2s}
+.tcell.available{border-color:rgba(90,144,104,.4);background:rgba(90,144,104,.05);cursor:pointer}
+.tcell.available:hover{border-color:var(--sage);transform:translateY(-3px)}
+.tcell.occupied{border-color:rgba(184,74,90,.35);background:rgba(184,74,90,.05)}
+.tnum{font-family:var(--ff-d);font-size:28px;font-weight:700;line-height:1;margin-bottom:4px}
+.tinfo{font-size:10px;color:var(--mute2);margin-top:4px}
+
+.bill-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(58,57,48,.35);font-size:13px}
+.bill-row:last-child{border-bottom:none}
+.bill-total{display:flex;justify-content:space-between;font-family:var(--ff-d);font-size:24px;font-weight:700;color:var(--gold);padding:10px 0 0}
+.offer-banner{background:linear-gradient(135deg,rgba(200,90,42,.15),rgba(200,90,42,.05));border:1px solid rgba(200,90,42,.3);border-radius:var(--r2);padding:10px 14px;margin-bottom:.75rem;display:flex;align-items:center;gap:10px}
+
+#cart-bar{position:sticky;bottom:0;background:var(--ink2);border-top:1px solid var(--line);padding:10px 1.1rem;display:none;align-items:center;justify-content:space-between;gap:.75rem;z-index:50;backdrop-filter:blur(20px)}
+.cart-info{display:flex;align-items:center;gap:10px}
+.cart-ct{background:var(--gold);color:var(--ink);width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.cart-amt{font-family:var(--ff-m);font-size:17px;font-weight:600;color:var(--gold)}
+
+.chart-bar-h{display:flex;align-items:center;gap:10px;padding:6px 0}
+.cbh-label{font-size:12px;color:var(--mute2);width:120px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbh-track{flex:1;background:var(--ink3);border-radius:4px;height:10px;overflow:hidden}
+.cbh-fill{height:100%;border-radius:4px;transition:width .6s ease}
+.cbh-val{font-family:var(--ff-m);font-size:11px;color:var(--mute2);width:70px;text-align:right;flex-shrink:0}
+
+#toasts{position:fixed;bottom:80px;right:1rem;z-index:9999;display:flex;flex-direction:column;gap:7px;pointer-events:none;max-width:320px}
+.toast{background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px;pointer-events:all;display:flex;align-items:center;gap:9px;box-shadow:var(--shadow);animation:toastIn .3s cubic-bezier(.34,1.4,.64,1)}
+.toast-ok{border-color:var(--sage)}.toast-err{border-color:var(--rose)}.toast-info{border-color:var(--sky)}.toast-warn{border-color:var(--amber)}
+@keyframes toastIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+
+.prog-track{background:var(--ink3);border-radius:4px;height:6px;overflow:hidden;margin-top:5px}
+.prog-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--ember));transition:width .5s}
+.div{border:none;border-top:1px solid var(--line);margin:1rem 0}
+.empty{text-align:center;padding:3rem 1rem}
+.empty-ic{font-size:44px;margin-bottom:.75rem}
+.empty-t{font-size:17px;font-weight:600;margin-bottom:.4rem}
+.empty-s{font-size:13px;color:var(--mute2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{background:var(--ink3);border:1px solid var(--line);color:var(--mute2);font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600;cursor:pointer;transition:all .15s}
+.chip.on,.chip:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.tree-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;transition:background .2s}
+.tree-row:hover{background:var(--ink3)}
+.serve-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(58,57,48,.3);flex-wrap:wrap}
+.serve-row:last-child{border-bottom:none}
+.review-item{padding:9px 0;border-bottom:1px solid rgba(58,57,48,.35)}
+.review-item:last-child{border-bottom:none}
+.stars{color:var(--gold);font-size:12px;letter-spacing:1px}
+.repeat-row{background:rgba(212,168,67,.06)!important}
+.notif-dot{width:7px;height:7px;border-radius:50%;background:var(--ember);box-shadow:0 0 6px var(--ember);flex-shrink:0}
+.partial-progress{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute2)}
+.filter-bar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+/* Fix #9: search inputs use controlled values with debounce — no re-render on focus */
+.search-input{width:100%;background:var(--ink3);border:1px solid var(--line);border-radius:var(--r2);padding:9px 12px;color:var(--cream);font-size:14px;outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--gold)}
+.search-input::placeholder{color:var(--mute)}
+
+/* Payment request highlight */
+.pay-req-card{border-color:rgba(200,90,42,.5)!important;background:rgba(200,90,42,.04)!important}
+.pay-req-badge{background:rgba(200,90,42,.2);border:1px solid rgba(200,90,42,.5);color:var(--ember);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* Dispute highlight */
+.dispute-item{background:rgba(184,74,90,.08);border-radius:6px;padding:4px 8px}
+
+#setup-screen{position:fixed;inset:0;background:var(--ink);z-index:950;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.setup-inner{background:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:2rem;max-width:600px;width:100%;max-height:90vh;overflow-y:auto}
+
+@media print{
+  body{background:#fff!important;color:#000!important}
+  #app,#welcome,#toasts,.overlay,#cart-bar,.topbar{display:none!important}
+  #print-area{display:block!important}
+  .print-receipt{font-family:'Courier New',monospace;font-size:12px;max-width:300px;margin:0 auto;padding:10px;color:#000}
+  .print-receipt h1{font-size:16px;text-align:center;margin-bottom:4px}
+  .print-receipt .p-center{text-align:center}
+  .print-receipt .p-line{border-bottom:1px dashed #000;margin:6px 0}
+  .print-receipt .p-row{display:flex;justify-content:space-between;margin:2px 0;align-items:baseline}
+  .print-receipt .p-total{font-weight:bold;font-size:14px;margin-top:6px}
+  .no-print{display:none!important}
+}
+#print-area{display:none}
+
+@media(max-width:480px){.app-body{padding:.75rem}.card-body{padding:.9rem}.frow{grid-template-columns:1fr}.sgrid{grid-template-columns:repeat(2,1fr)}.mgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+</style>
+</head>
+<body>
+
+<div id="setup-screen" style="display:none">
+  <div class="setup-inner">
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div style="font-family:var(--ff-d);font-size:48px;font-weight:700;color:var(--gold)">SAVEUR</div>
+      <div style="font-size:14px;color:var(--mute2);margin-top:4px">First-time Setup</div>
+    </div>
+    <div class="frow">
+      <div class="fgroup"><label class="flabel">Restaurant Name *</label><input class="finput" id="setup-name" placeholder="The Grand Kitchen"></div>
+      <div class="fgroup"><label class="flabel">Tagline</label><input class="finput" id="setup-tagline" placeholder="Fine Dining Experience"></div>
+    </div>
+    <div class="fgroup"><label class="flabel">Address *</label><textarea class="ftextarea" id="setup-addr" placeholder="Full address for receipts" style="min-height:60px"></textarea></div>
+    <div class="frow">
+      <div class="fgroup"><label class="flabel">Phone *</label><input class="finput" id="setup-phone" placeholder="+91 XXXXX XXXXX"></div>
+      <div class="fgroup"><label class="flabel">FSSAI License</label><input class="finput" id="setup-fssai" placeholder="FSSAI Number"></div>
+      <div class="fgroup"><label class="flabel">GST Number</label><input class="finput" id="setup-gst" placeholder="GSTIN"></div>
+    </div>
+    <div class="fgroup"><label class="flabel">Print Header</label><textarea class="ftextarea" id="setup-header" placeholder="Custom header text (optional)" style="min-height:55px"></textarea></div>
+    <div class="fgroup"><label class="flabel">Print Footer</label><textarea class="ftextarea" id="setup-footer" placeholder="Thank you for dining with us!" style="min-height:55px"></textarea></div>
+    <button class="btn btn-gold btn-full" onclick="completeSetup()">Save & Launch SAVEUR →</button>
+  </div>
+</div>
+
+<div id="welcome">
+  <div class="welcome-bg"></div>
+  <div class="welcome-halo"></div>
+  <div class="w-inner">
+    <div class="w-eyebrow" id="rest-name-badge">Restaurant Operating System</div>
+    <div class="w-title" id="welcome-logo">SAVEUR</div>
+    <div class="w-tagline" id="welcome-tagline">Select your role to enter</div>
+    <div class="role-cards">
+      <div class="role-card" style="--rc:rgba(212,168,67,.12);--rc-border:var(--gold)" onclick="openLogin('admin')">
+        <div class="role-card-icon">👑</div><div class="role-card-name">Admin</div><div class="role-card-desc">Full control</div>
+      </div>
+      <div class="role-card" style="--rc:rgba(90,144,104,.12);--rc-border:var(--sage)" onclick="openLogin('customer')">
+        <div class="role-card-icon">🍽️</div><div class="role-card-name">Customer</div><div class="role-card-desc">Order & track</div>
+      </div>
+      <div class="role-card" style="--rc:rgba(74,122,181,.12);--rc-border:var(--sky)" onclick="openLogin('waiter')">
+        <div class="role-card-icon">🤵</div><div class="role-card-name">Waiter</div><div class="role-card-desc">Serve orders</div>
+      </div>
+      <div class="role-card" style="--rc:rgba(200,90,42,.12);--rc-border:var(--ember)" onclick="openLogin('kitchen')">
+        <div class="role-card-icon">👨‍🍳</div><div class="role-card-name">Kitchen</div><div class="role-card-desc">Prepare items</div>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;font-size:11px;color:var(--mute);font-family:var(--ff-m)">● SQLite — data persists across restarts</div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="overlay" id="login-ov" style="display:none">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="ls-title">Login</div>
+    <div class="sheet-sub" id="ls-sub">Enter your details</div>
+    <div class="fgroup"><label class="flabel">Mobile Number</label>
+      <input class="finput" id="l-mobile" type="tel" placeholder="10-digit mobile" maxlength="12" oninput="checkRepeat()">
+    </div>
+    <div id="l-repeat-info" style="display:none;margin-bottom:.75rem;padding:9px 12px;background:rgba(212,168,67,.1);border:1px solid rgba(212,168,67,.3);border-radius:8px;font-size:12px;color:var(--gold)">⭐ Returning customer! Welcome back.</div>
+    <div id="l-session-wrap" style="display:none">
+      <div class="fgroup"><label class="flabel">Session ID (from admin)</label>
+        <input class="finput" id="l-session" placeholder="Session ID">
+      </div>
+    </div>
+    <button class="btn btn-gold btn-full" onclick="doLogin()">Enter →</button>
+    <div style="margin-top:.75rem;text-align:center"><button class="btn btn-ghost btn-sm" onclick="closeOv('login-ov')">Cancel</button></div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="overlay" id="cart-ov" style="display:none">
+  <div class="sheet" style="max-width:500px">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🛒 Cart</div>
+    <div style="font-size:12px;color:var(--mute2);margin-bottom:1rem" id="cart-sess-info"></div>
+    <div id="cart-list"></div>
+    <div id="cart-offers" style="margin-top:.75rem"></div>
+    <hr class="div">
+    <div id="cart-total-area"></div>
+    <div style="display:flex;gap:8px;margin-top:1rem">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeOv('cart-ov')">Back</button>
+      <button class="btn btn-gold" style="flex:2" onclick="placeOrder()">Place Order →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ITEM DETAIL -->
+<div class="overlay" id="item-ov" style="display:none">
+  <div class="sheet" style="max-width:520px" id="item-detail-sheet"></div>
+</div>
+
+<!-- BOOKING -->
+<div class="overlay" id="book-ov" style="display:none">
+  <div class="sheet" style="max-width:520px">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">New Table Session</div>
+    <div style="margin-top:1rem">
+      <div class="frow">
+        <div class="fgroup"><label class="flabel">Customer Name</label><input class="finput" id="bk-name" placeholder="Full name"></div>
+        <div class="fgroup"><label class="flabel">Mobile</label><input class="finput" id="bk-mob" type="tel" placeholder="10-digit" maxlength="12" oninput="checkBookRepeat()"></div>
+      </div>
+      <div id="bk-repeat-info" style="display:none;margin-bottom:.75rem;padding:9px 12px;background:rgba(212,168,67,.1);border:1px solid rgba(212,168,67,.3);border-radius:8px;font-size:12px">
+        <div style="color:var(--gold);font-weight:600;margin-bottom:3px">⭐ Returning Customer</div>
+        <div id="bk-repeat-detail" style="color:var(--mute2)"></div>
+        <label style="display:flex;align-items:center;gap:7px;margin-top:7px;cursor:pointer;font-size:12px">
+          <input type="checkbox" id="bk-extra-disc" style="accent-color:var(--gold)"> Apply loyalty discount (5%)
+        </label>
+      </div>
+      <div class="frow">
+        <div class="fgroup"><label class="flabel">Guests</label><input class="finput" id="bk-guests" type="number" min="1" max="30" value="2"></div>
+        <div class="fgroup"><label class="flabel">Table</label><select class="fselect" id="bk-table"></select></div>
+      </div>
+      <button class="btn btn-gold btn-full" onclick="confirmBooking()">Start Session & Get ID</button>
+      <div style="margin-top:.75rem;text-align:center"><button class="btn btn-ghost btn-sm" onclick="closeOv('book-ov')">Cancel</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- SESSION ID -->
+<div class="overlay" id="qr-ov" style="display:none">
+  <div class="sheet" style="max-width:380px;text-align:center">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Session Active 🎉</div>
+    <div style="font-size:13px;color:var(--mute2);margin-bottom:1rem">Share this Session ID with the customer</div>
+    <div id="qr-sid" style="font-family:var(--ff-m);font-size:14px;color:var(--gold);word-break:break-all;padding:14px;background:var(--ink3);border-radius:8px;border:1px solid var(--line);margin-bottom:1rem;font-weight:700"></div>
+    <div id="qr-details" style="font-size:12px;color:var(--mute2);margin-bottom:1rem"></div>
+    <button class="btn btn-gold btn-full" onclick="closeOv('qr-ov')">Done</button>
+  </div>
+</div>
+
+<!-- ADMIN PAYMENT PANEL -->
+<div class="overlay" id="pay-ov" style="display:none">
+  <div class="sheet" style="max-width:560px">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">💳 Process Payment</div>
+    <div style="margin-top:1rem">
+      <div id="pay-bill-preview"></div>
+      <hr class="div">
+      <!-- Admin discount -->
+      <div class="frow">
+        <div class="fgroup">
+          <label class="flabel">Admin Discount Type</label>
+          <select class="fselect" id="disc-type" onchange="updatePayCalc()">
+            <option value="pct">Percentage (%)</option>
+            <option value="rs">Flat Amount (Rs.)</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label class="flabel">Discount Value</label>
+          <input class="finput" id="disc-val" type="number" min="0" value="0" oninput="updatePayCalc()">
+        </div>
+      </div>
+      <div id="pay-calc" style="background:var(--ink3);border-radius:var(--r2);padding:12px;margin-bottom:1rem;font-family:var(--ff-m);font-size:13px"></div>
+      <div class="fgroup">
+        <label class="flabel">Payment Mode</label>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" id="pay-mode-btns">
+          <button class="btn btn-ghost pay-mode-btn" data-mode="Cash" onclick="selectPayMode(this)">💵 Cash</button>
+          <button class="btn btn-ghost pay-mode-btn" data-mode="QR/UPI" onclick="selectPayMode(this)">📱 QR/UPI</button>
+          <button class="btn btn-ghost pay-mode-btn" data-mode="Card" onclick="selectPayMode(this)">💳 Card</button>
+        </div>
+      </div>
+      <div id="split-payment-area" style="margin-bottom:1rem">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:.75rem">
+          <input type="checkbox" id="enable-split" style="accent-color:var(--gold)" onchange="toggleSplit()"> Split payment
+        </label>
+        <div id="split-inputs" style="display:none">
+          <div class="frow">
+            <div class="fgroup"><label class="flabel">Cash (Rs.)</label><input class="finput" id="split-cash" type="number" min="0" value="0" oninput="updatePayCalc()"></div>
+            <div class="fgroup"><label class="flabel">QR/UPI (Rs.)</label><input class="finput" id="split-upi" type="number" min="0" value="0" oninput="updatePayCalc()"></div>
+            <div class="fgroup"><label class="flabel">Card (Rs.)</label><input class="finput" id="split-card" type="number" min="0" value="0" oninput="updatePayCalc()"></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-sage btn-full" onclick="approveBillForCustomer()">✅ Approve Bill (Show to Customer)</button>
+      <button class="btn btn-gold btn-full" style="margin-top:8px" onclick="processPayment()">Confirm & Close Session ✓</button>
+      <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="printBill(payTargetSid)">🖨️ Print Bill First</button>
+      <button class="btn btn-sky btn-full" style="margin-top:8px" onclick="viewBill(payTargetSid)">👁️ View Bill</button>
+      <div style="margin-top:.75rem;text-align:center"><button class="btn btn-ghost btn-sm" onclick="closeOv('pay-ov')">Cancel</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER PAYMENT REQUEST -->
+<div class="overlay" id="custpay-ov" style="display:none">
+  <div class="sheet" style="max-width:480px">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">💳 Your Bill</div>
+    <div id="custpay-content"></div>
+    <div style="margin-top:1rem;text-align:center"><button class="btn btn-ghost btn-sm" onclick="closeOv('custpay-ov')">Close</button></div>
+  </div>
+</div>
+
+<!-- BILL VIEW OVERLAY -->
+<div class="overlay" id="bill-view-ov" style="display:none">
+  <div class="sheet" style="max-width:520px">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">📄 Bill</div>
+    <div id="bill-view-content" style="margin-top:1rem"></div>
+    <div style="display:flex;gap:8px;margin-top:1rem">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeOv('bill-view-ov')">Close</button>
+      <button class="btn btn-gold" style="flex:1" onclick="printBill(currentViewSid)">🖨️ Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER RATING OVERLAY -->
+<div class="overlay" id="rating-ov" style="display:none">
+  <div class="sheet" style="max-width:500px;max-height:92vh;overflow-y:auto">
+    <div class="sheet-handle"></div>
+    <div style="text-align:center;margin-bottom:1rem">
+      <div style="font-size:48px">🙏</div>
+      <div style="font-family:var(--ff-d);font-size:26px;font-weight:700;margin-bottom:.25rem">Rate Your Experience</div>
+      <div style="font-size:13px;color:var(--mute2)">Help us improve! Your feedback means a lot.</div>
+    </div>
+
+    <!-- Item ratings -->
+    <div style="background:var(--ink3);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:1rem">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin-bottom:8px">🍽️ Rate Your Items</div>
+      <div id="rating-items-list" style="font-size:13px;color:var(--mute2)">Loading…</div>
+    </div>
+
+    <!-- Service -->
+    <div style="background:var(--ink3);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:.75rem">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin-bottom:8px">👨‍💼 Service</div>
+      <div style="display:flex;gap:8px">
+        ${[1,2,3,4,5].map(n=>`<button id="rstar_srv_${n}" onclick="setRatingStar('service',${n})" style="font-size:26px;background:none;border:none;cursor:pointer;color:var(--mute)">☆</button>`).join('')}
+      </div>
+    </div>
+
+    <!-- Behaviour -->
+    <div style="background:var(--ink3);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:.75rem">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin-bottom:8px">😊 Staff Behaviour</div>
+      <div style="display:flex;gap:8px">
+        ${[1,2,3,4,5].map(n=>`<button id="rstar_beh_${n}" onclick="setRatingStar('behaviour',${n})" style="font-size:26px;background:none;border:none;cursor:pointer;color:var(--mute)">☆</button>`).join('')}
+      </div>
+    </div>
+
+    <!-- Environment -->
+    <div style="background:var(--ink3);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:.75rem">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin-bottom:8px">🌿 Ambiance & Environment</div>
+      <div style="display:flex;gap:8px">
+        ${[1,2,3,4,5].map(n=>`<button id="rstar_env_${n}" onclick="setRatingStar('environment',${n})" style="font-size:26px;background:none;border:none;cursor:pointer;color:var(--mute)">☆</button>`).join('')}
+      </div>
+    </div>
+
+    <!-- Advice / suggestions -->
+    <div style="background:var(--ink3);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:1rem">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin-bottom:8px">💬 Any Suggestions?</div>
+      <textarea id="rating-advice" class="ftextarea" placeholder="Tell us what we can improve…" style="min-height:70px"></textarea>
+    </div>
+
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" style="flex:1" onclick="skipRating()">Skip</button>
+      <button class="btn btn-gold" style="flex:1" onclick="submitRating()">Submit Feedback 🙏</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MENU ITEM -->
+<div class="overlay" id="additem-ov" style="display:none">
+  <div class="sheet" style="max-width:600px">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="additem-title">Add Menu Item</div>
+    <div style="margin-top:1rem" id="additem-form"></div>
+  </div>
+</div>
+
+<!-- GENERIC CRUD -->
+<div class="overlay" id="crud-ov" style="display:none">
+  <div class="sheet" style="max-width:520px">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="crud-title">Edit</div>
+    <div style="margin-top:1rem" id="crud-form"></div>
+  </div>
+</div>
+
+<!-- ASSIGN WAITER -->
+<div class="overlay" id="assign-ov" style="display:none">
+  <div class="sheet" style="max-width:420px">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Assign Waiter</div>
+    <div style="margin-top:1rem" id="assign-form"></div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app" style="display:none;flex-direction:column;min-height:100vh">
+  <header class="topbar">
+    <div class="topbar-row1">
+      <div class="tb-logo" id="app-logo">SAVEUR</div>
+      <div class="tb-session" id="tb-session"></div>
+      <div class="tb-user">
+        <div class="tb-avatar" id="tb-av"></div>
+        <div class="tb-uinfo">
+          <div class="tb-uname" id="tb-uname"></div>
+          <div class="tb-urole" id="tb-urole"></div>
+        </div>
+        <button class="tb-signout" onclick="logout()">Sign out</button>
+      </div>
+    </div>
+    <div class="tabsbar" id="tabsbar"></div>
+  </header>
+  <div class="app-body" id="app-body"></div>
+  <div id="cart-bar">
+    <div class="cart-info">
+      <div class="cart-ct" id="cart-ct">0</div>
+      <span style="font-size:12px;color:var(--mute2)">items</span>
+      <div class="cart-amt" id="cart-amt">Rs.0</div>
+    </div>
+    <button class="btn btn-gold" onclick="openCart()" style="padding:9px 18px">View Cart →</button>
+  </div>
+</div>
+
+<div id="print-area"></div>
+<div id="toasts"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════ */
+let currentUser=null, currentRole=null, currentSession=null;
+let cart={};
+let activeTab='dashboard';
+let loginRole='';
+let payTargetSid=null;
+let selectedPayMode='Cash';
+let menuItems=[], menuTree={divisions:[],sections:[],departments:[]}, offers=[], tables=[];
+// Fix #9: store filter state separately, don't re-render on every keystroke
+let custMenuFilter={cat:null,dept:null,section:null,div:null,search:'',minPrice:'',maxPrice:'',tag:''};
+let filterDebounceTimer=null;
+
+const roleIcons={admin:'👑',customer:'🍽️',waiter:'🤵',kitchen:'👨‍🍳'};
+const roleAvatarBg={admin:'rgba(212,168,67,.2)',customer:'rgba(90,144,104,.2)',waiter:'rgba(74,122,181,.2)',kitchen:'rgba(200,90,42,.2)'};
+const roleTabs={
+  admin:[{id:'dashboard',label:'Dashboard',icon:'📊'},{id:'sessions',label:'Sessions',icon:'🪑'},{id:'orders',label:'Orders',icon:'📋'},{id:'menu',label:'Menu',icon:'🍽️'},{id:'tables',label:'Tables',icon:'🗺️'},{id:'staff',label:'Staff',icon:'👥'},{id:'billing',label:'Billing',icon:'💳'},{id:'offers',label:'Offers',icon:'🏷️'},{id:'analytics',label:'Analytics',icon:'📈'},{id:'settings',label:'Settings',icon:'⚙️'}],
+  customer:[{id:'dashboard',label:'My Orders',icon:'📋'},{id:'menu',label:'Menu',icon:'🍽️'},{id:'billing',label:'My Bill',icon:'💳'}],
+  waiter:[{id:'dashboard',label:'Dashboard',icon:'📊'},{id:'orders',label:'My Orders',icon:'📋'},{id:'analytics',label:'My Stats',icon:'📈'}],
+  kitchen:[{id:'dashboard',label:'Queue',icon:'🔥'},{id:'orders',label:'All Orders',icon:'📋'},{id:'analytics',label:'Kitchen Stats',icon:'📈'}],
+};
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+async function init(){
+  const info=await api('/api/info');
+  if(info.name) document.getElementById('welcome-logo').textContent=info.name;
+  if(info.tagline) document.getElementById('welcome-tagline').textContent=info.tagline;
+  if(info.name) document.getElementById('rest-name-badge').textContent=info.name+' — Restaurant OS';
+  if(!info.setup_done){
+    document.getElementById('setup-screen').style.display='flex';
+    document.getElementById('welcome').style.display='none';
+  }
+}
+init();
+
+async function completeSetup(){
+  const name=v('setup-name'),addr=v('setup-addr'),phone=v('setup-phone');
+  if(!name||!addr||!phone){toast('Fill required fields','err');return;}
+  await api('/api/info','POST',{name,address:addr,phone,fssai:v('setup-fssai'),gst:v('setup-gst'),tagline:v('setup-tagline'),print_header:v('setup-header'),print_footer:v('setup-footer')});
+  document.getElementById('setup-screen').style.display='none';
+  document.getElementById('welcome').style.display='flex';
+  document.getElementById('welcome-logo').textContent=name;
+  toast('Restaurant setup complete! 🎉','ok');
+}
+
+/* ═══════════════════════════════════════════════════════
+   API
+═══════════════════════════════════════════════════════ */
+async function api(url,method='GET',body=null){
+  const opts={method,headers:{'Content-Type':'application/json'}};
+  if(body) opts.body=JSON.stringify(body);
+  const r=await fetch(url,opts);
+  return r.json();
+}
+
+/* ═══════════════════════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════════════════════ */
+function openLogin(role){
+  loginRole=role;
+  document.getElementById('ls-title').textContent=`${roleIcons[role]} ${role.charAt(0).toUpperCase()+role.slice(1)} Login`;
+  document.getElementById('ls-sub').textContent=role==='customer'?'Enter your mobile and Session ID from admin':'Enter your registered mobile number';
+  document.getElementById('l-session-wrap').style.display=role==='customer'?'block':'none';
+  document.getElementById('l-mobile').value='';
+  if(document.getElementById('l-session')) document.getElementById('l-session').value='';
+  document.getElementById('l-repeat-info').style.display='none';
+  showOv('login-ov');
+  setTimeout(()=>document.getElementById('l-mobile').focus(),200);
+}
+function checkRepeat(){
+  const mob=document.getElementById('l-mobile').value.trim();
+  if(loginRole==='customer'&&mob.length>=10){
+    fetch('/api/customer_log').then(r=>r.json()).then(log=>{
+      const found=log.find(c=>c.mobile===mob);
+      document.getElementById('l-repeat-info').style.display=found&&found.visits>1?'block':'none';
+    });
+  }
+}
+async function doLogin(){
+  const mobile=v('l-mobile').trim();
+  if(!mobile||mobile.length<10){toast('Enter valid 10-digit mobile','err');return;}
+  const res=await api('/api/login','POST',{mobile,role:loginRole,session_id:v('l-session')});
+  if(!res.ok){toast(res.msg,'err');return;}
+  currentUser=res.user; currentRole=res.user.role; currentSession=res.session;
+  closeOv('login-ov');
+  await loadCache();
+  enterApp();
+}
+
+/* ═══════════════════════════════════════════════════════
+   CACHE
+═══════════════════════════════════════════════════════ */
+async function loadCache(){
+  [menuItems,menuTree,offers,tables]=await Promise.all([
+    api('/api/menu/items'),api('/api/menu/tree'),api('/api/offers'),api('/api/tables')
+  ]);
+}
+
+/* ═══════════════════════════════════════════════════════
+   APP
+═══════════════════════════════════════════════════════ */
+async function enterApp(){
+  document.getElementById('welcome').style.display='none';
+  const info=await api('/api/info');
+  const app=document.getElementById('app');
+  app.style.display='flex';
+  document.getElementById('app-logo').textContent=info.name||'SAVEUR';
+  const av=document.getElementById('tb-av');
+  av.textContent=roleIcons[currentRole];
+  av.style.background=roleAvatarBg[currentRole];
+  document.getElementById('tb-uname').textContent=currentUser.name;
+  document.getElementById('tb-urole').textContent=currentRole.toUpperCase();
+  if(currentSession){
+    const ts=document.getElementById('tb-session');
+    ts.style.display='block';
+    ts.textContent='Session: '+currentSession.id;
+  }
+  buildTabs();
+  buildPanelContainers();
+  activeTab=roleTabs[currentRole][0].id;
+  switchTab(activeTab);
+}
+function logout(){
+  currentUser=null;currentRole=null;currentSession=null;cart={};
+  document.getElementById('app').style.display='none';
+  document.getElementById('tb-session').style.display='none';
+  document.getElementById('cart-bar').style.display='none';
+  document.getElementById('welcome').style.display='flex';
+}
+function buildTabs(){
+  const bar=document.getElementById('tabsbar'); bar.innerHTML='';
+  roleTabs[currentRole].forEach(t=>{
+    const b=document.createElement('button');
+    b.className='tabitem'; b.id='tab_'+t.id;
+    b.innerHTML=`${t.icon} ${t.label}`;
+    b.onclick=()=>switchTab(t.id);
+    bar.appendChild(b);
+  });
+}
+function switchTab(id){
+  activeTab=id;
+  document.querySelectorAll('.tabitem').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  const btn=document.getElementById('tab_'+id);
+  if(btn) btn.classList.add('on');
+  const panel=document.getElementById('pan_'+id);
+  if(panel){panel.classList.add('on');renderPanel(id);}
+}
+function buildPanelContainers(){
+  const body=document.getElementById('app-body'); body.innerHTML='';
+  roleTabs[currentRole].forEach(t=>{
+    const d=document.createElement('div');
+    d.className='panel'; d.id='pan_'+t.id;
+    body.appendChild(d);
+  });
+}
+async function renderPanel(id){
+  const p=document.getElementById('pan_'+id); if(!p) return;
+  await loadCache();
+  const map={
+    admin:{dashboard:renderAdminDash,sessions:renderSessions,orders:renderAdminOrders,menu:renderAdminMenu,tables:renderTables,staff:renderStaff,billing:renderAdminBilling,offers:renderOffers,analytics:renderAnalytics,settings:renderSettings},
+    customer:{dashboard:renderCustOrders,menu:renderCustMenu,billing:renderCustBill},
+    waiter:{dashboard:renderWaiterDash,orders:renderWaiterOrders,analytics:renderWaiterStats},
+    kitchen:{dashboard:renderKitchenQueue,orders:renderKitchenOrders,analytics:renderKitchenStats},
+  };
+  const fn=map[currentRole]?.[id];
+  if(fn) fn(p);
+}
+
+/* ═══════════════════════════════════════════════════════
+   OFFER HELPERS — rich offer types
+═══════════════════════════════════════════════════════ */
+function offerTypeLabel(o){
+  switch(o.offer_type){
+    case 'bill_pct': return `${o.value}% off bill${o.min_bill?` (min Rs.${o.min_bill})`:''}`;
+    case 'bill_flat': return `Rs.${o.value} off bill${o.min_bill?` (min Rs.${o.min_bill})`:''}`;
+    case 'item_flat': return `Rs.${o.value} off item`;
+    case 'item_pct': return `${o.value}% off item`;
+    case 'item_qty_flat': return `Buy ${o.buy_qty} get Rs.${o.value} off`;
+    case 'item_qty_pct': return `Buy ${o.buy_qty} get ${o.value}% off`;
+    case 'bogo': return `Buy ${o.buy_qty||1} Get ${o.get_qty||1} Free (bill for ${o.buy_qty||1}, get ${(o.buy_qty||1)+(o.get_qty||1)} qty)`;
+    case 'buy_x_get_y': return `Buy item get another free`;
+    default: return o.offer_type;
+  }
+}
+
+// Returns per-item offer details for bill/cart display.
+// oi = { item_id, qty, price }
+// Each entry: { discount, label, offer, billedQty, actualQty, freeQty }
+//
+// RULES:
+//   item_flat     : Rs.X off per qty          → discount = X × qty
+//   item_pct      : Y% off total              → discount = price × qty × Y/100
+//   item_qty_flat : Buy B → Rs.X off per set  → sets = floor(qty/B), discount = sets × X
+//   item_qty_pct  : Buy B → Y% off per set    → sets = floor(qty/B), discount = sets × price × B × Y/100
+//   bogo          : NO money discount — only extra qty prepared by kitchen
+function getItemOfferDetails(oi, itemOffers){
+  const details=[];
+  for(const o of itemOffers){
+    if(!o||!o.active) continue;
+    let d=0, label='';
+    let billedQty=oi.qty, actualQty=oi.qty, freeQty=0;
+
+    if(o.offer_type==='item_flat'){
+      d=o.value*oi.qty;
+      label=`${o.name}: Rs.${o.value} × ${oi.qty} qty = Rs.${d} off`;
+
+    } else if(o.offer_type==='item_pct'){
+      d=Math.round(oi.price*oi.qty*o.value/100);
+      label=`${o.name}: ${o.value}% off = Rs.${d} off`;
+
+    } else if(o.offer_type==='item_qty_flat'){
+      const sets=Math.floor(oi.qty/o.buy_qty);
+      if(sets>0){
+        d=sets*o.value;
+        label=`${o.name}: ${sets} set${sets>1?'s':''} × Rs.${o.value} off = Rs.${d} off`;
+      }
+
+    } else if(o.offer_type==='item_qty_pct'){
+      const sets=Math.floor(oi.qty/o.buy_qty);
+      if(sets>0){
+        d=Math.round(sets*o.buy_qty*oi.price*o.value/100);
+        label=`${o.name}: ${sets} set${sets>1?'s':''} × ${o.value}% off = Rs.${d} off`;
+      }
+
+    } else if(o.offer_type==='bogo'){
+      // NO monetary discount — extra qty prepared free on top
+      const bq=o.buy_qty||1, gq=o.get_qty||1;
+      const sets=Math.floor(oi.qty/bq);
+      if(sets>0){
+        freeQty=sets*gq;
+        actualQty=oi.qty+freeQty;
+        d=0; // no money off
+        label=`${o.name}: order ${oi.qty} → +${freeQty} free = ${actualQty} total prepared`;
+        details.push({discount:0,label,offer:o,billedQty,actualQty,freeQty});
+        continue;
+      }
+    }
+    if(d>0) details.push({discount:d,label,offer:o,billedQty,actualQty,freeQty:0});
+  }
+  return details;
+}
+
+// Returns full discount breakdown for a bill.
+// Item-level discounts ALL stack (each item gets its own offer applied).
+// Bill-level: only the single highest-tier offer applies.
+// Manual admin discount competes against total auto discount; best wins.
+function calcBillDiscount(gross, discType, discVal, itemsInOrder){
+  // ── 1. Sum all item-level offer discounts (they stack across all items) ──
+  let itemDiscount=0;
+  const itemDiscountLines=[];
+  if(itemsInOrder){
+    for(const oi of itemsInOrder){
+      const mi=menuItems.find(i=>i.id===oi.item_id);
+      if(!mi) continue;
+      const iOfferObjs=(mi.offer_ids||[]).map(oid=>offers.find(x=>x.id===oid&&x.active)).filter(Boolean);
+      const details=getItemOfferDetails(oi,iOfferObjs);
+      for(const det of details){
+        itemDiscount+=det.discount;
+        itemDiscountLines.push(det);
+      }
+    }
+  }
+
+  // ── 2. Single best bill-level offer — applies on net AFTER item discounts ──
+  const netAfterItems=Math.max(0,gross-itemDiscount);
+  let billDiscount=0, billLabel='', billOffer=null;
+  const billOffers=offers.filter(o=>o.active&&(o.offer_type==='bill_pct'||o.offer_type==='bill_flat')&&netAfterItems>=(o.min_bill||0));
+  billOffers.sort((a,b)=>(b.min_bill-a.min_bill)||(b.value-a.value));
+  if(billOffers.length>0){
+    const o=billOffers[0];
+    billDiscount=o.offer_type==='bill_pct'?Math.round(netAfterItems*o.value/100):Number(o.value)||0;
+    billLabel=o.name; billOffer=o;
+  }
+
+  // ── 3. Total auto discount = item discounts + bill discount ──
+  const autoDiscount=itemDiscount+billDiscount;
+
+  // ── 4. Manual admin discount competes against auto total ──
+  let manualDisc=0;
+  if(discType==='pct') manualDisc=Math.round(gross*discVal/100);
+  else if(discType==='rs'||discType==='flat') manualDisc=Number(discVal)||0;
+
+  if(manualDisc>0&&manualDisc>=autoDiscount){
+    return {discount:manualDisc,label:`Manual: ${discType==='pct'?discVal+'%':'Rs.'+discVal} off`,manualUsed:true,itemDiscountLines:[],billDiscount:0,billLabel:'',itemDiscount:0};
+  }
+
+  return {
+    discount:autoDiscount,
+    label:billLabel||'Offers applied',
+    itemDiscount,
+    itemDiscountLines,
+    billDiscount,
+    billLabel,
+    billOffer,
+    manualUsed:false
+  };
+}
+
+/* ═══════════════════════════════════════════════════════
+   CART
+═══════════════════════════════════════════════════════ */
+function changeQty(itemId,delta){
+  cart[itemId]=(cart[itemId]||0)+delta;
+  if(cart[itemId]<=0) delete cart[itemId];
+  updateCartBar();
+  const qv=document.getElementById('qv_'+itemId);
+  if(qv) qv.textContent=cart[itemId]||0;
+}
+function cartTotal(){ return Object.entries(cart).reduce((s,[id,q])=>{const it=menuItems.find(i=>i.id===id);return it?s+it.price*q:s;},0); }
+function cartCount(){ return Object.values(cart).reduce((a,b)=>a+b,0); }
+function updateCartBar(){
+  const bar=document.getElementById('cart-bar');
+  if(currentRole!=='customer'){bar.style.display='none';return;}
+  const ct=cartCount(),tot=cartTotal();
+  document.getElementById('cart-ct').textContent=ct;
+  document.getElementById('cart-amt').textContent='Rs.'+tot;
+  bar.style.display=ct>0?'flex':'none';
+}
+function openCart(){
+  document.getElementById('cart-sess-info').textContent=currentSession?`Table ${currentSession.table_num} · ${currentSession.customer_name}`:'';
+  let html='', subtotal=0;
+  // Build cart items with offer info
+  const cartItems=Object.entries(cart).map(([id,qty])=>{
+    const it=menuItems.find(i=>i.id===id); if(!it) return null;
+    return {item_id:id,item_name:it.name,qty,price:it.price,orig_price:it.orig_price||it.price,emoji:it.emoji};
+  }).filter(Boolean);
+
+  for(const ci of cartItems){
+    const it=menuItems.find(i=>i.id===ci.item_id);
+    const grossLine=it.price*ci.qty;
+    subtotal+=grossLine;
+    // Item-level offers
+    const iOffers=(it.offer_ids||[]).map(oid=>offers.find(x=>x.id===oid&&x.active)).filter(Boolean);
+    const iDetails=getItemOfferDetails(ci,iOffers);
+    // Sum item discount and resolve BOGO billed/actual qty
+    const itemDisc=iDetails.reduce((s,d)=>s+d.discount,0);
+    const netLine=grossLine-itemDisc;
+    // For BOGO: billedQty may differ from ordered qty
+    let displayBilled=ci.qty, displayActual=ci.qty;
+    for(const d of iDetails){
+      if(d.offer&&d.offer.offer_type==='bogo'){
+        displayBilled=d.billedQty; displayActual=d.actualQty;
+      }
+    }
+    // For BOGO: customer pays full billed qty, gets free items on top (no price strikethrough)
+    // For flat/pct: show strikethrough
+    const hasBogo=iDetails.some(d=>d.offer&&d.offer.offer_type==='bogo');
+    const nonBogoDisc=iDetails.filter(d=>!d.offer||d.offer.offer_type!=='bogo').reduce((s,d)=>s+d.discount,0);
+    const priceDisplay=(nonBogoDisc>0)
+      ?`<span style="text-decoration:line-through;color:var(--mute);font-size:11px">Rs.${grossLine}</span> <strong style="color:var(--sage)">Rs.${grossLine-nonBogoDisc}</strong>`
+      :`Rs.${grossLine}`;
+    html+=`<div class="oitem" style="flex-direction:column;align-items:flex-start;gap:4px;padding:8px 0">
+      <div style="display:flex;align-items:center;width:100%">
+        <span class="oitem-name">${it.emoji} ${it.name}</span>
+        <div class="qty-ctrl" style="margin-left:auto">
+          <button class="qbtn" onclick="changeQty('${ci.item_id}',-1);openCart()">−</button>
+          <span class="qval">${ci.qty}</span>
+          <button class="qbtn" onclick="changeQty('${ci.item_id}',1);openCart()">+</button>
+        </div>
+        <span class="oitem-price" style="min-width:80px;text-align:right">${priceDisplay}</span>
+      </div>
+      ${hasBogo&&displayActual>displayBilled?`<div style="font-size:11px;color:var(--sage);font-weight:600;padding-left:4px">🎁 Order ${displayBilled} → get <strong>${displayActual-displayBilled} FREE</strong> on top = ${displayActual} total prepared!</div>`:''}
+      ${iDetails.map(d=>`<div style="font-size:11px;color:var(--ember);padding-left:4px">🏷 ${d.label}</div>`).join('')}
+    </div>`;
+  }
+
+  // Compute total discount
+  const discResult=calcBillDiscount(subtotal,'pct',0,cartItems);
+  const {discount,label}=discResult;
+  const netTotal=Math.max(0,subtotal-discount);
+
+  // Bill-level offer hints — eligibility checked on net after item discounts
+  const cartItemDisc=discResult.itemDiscount||0;
+  const netForBillOffer=Math.max(0,subtotal-cartItemDisc);
+  const allBillOffers=offers.filter(o=>o.active&&(o.offer_type==='bill_pct'||o.offer_type==='bill_flat'));
+  allBillOffers.sort((a,b)=>(b.min_bill-a.min_bill)||(b.value-a.value));
+  const eligible=allBillOffers.filter(o=>netForBillOffer>=(o.min_bill||0));
+  const winnerOffer=eligible.length>0?eligible[0]:null;
+  const notYet=allBillOffers.filter(o=>netForBillOffer<(o.min_bill||0));
+  let billOfferHtml='';
+  if(winnerOffer){
+    const d=winnerOffer.offer_type==='bill_pct'?Math.round(netForBillOffer*winnerOffer.value/100):Number(winnerOffer.value)||0;
+    billOfferHtml+=`<div style="background:rgba(200,90,42,.1);border:1px solid rgba(200,90,42,.25);border-radius:6px;padding:7px 10px;font-size:12px;color:var(--ember)">🏷 <strong>${winnerOffer.name}</strong> applied on net Rs.${netForBillOffer}: -Rs.${d}</div>`;
+  }
+  // Show next best unapplied offer as hint (the one closest to being unlocked)
+  const nextOffer=notYet.length>0?notYet[notYet.length-1]:null;
+  if(nextOffer){
+    const need=nextOffer.min_bill-subtotal;
+    billOfferHtml+=`<div style="background:rgba(212,168,67,.06);border:1px solid rgba(212,168,67,.2);border-radius:6px;padding:7px 10px;font-size:11px;color:var(--gold)">💡 Add Rs.${need} more → unlock <strong>${nextOffer.name}</strong> (${offerTypeLabel(nextOffer)})</div>`;
+  }
+
+  document.getElementById('cart-list').innerHTML=html||'<div style="text-align:center;padding:1.5rem;color:var(--mute2)">Cart is empty</div>';
+  document.getElementById('cart-offers').innerHTML=billOfferHtml?`<div style="display:flex;flex-direction:column;gap:6px;margin-top:.5rem">${billOfferHtml}</div>`:'';
+  document.getElementById('cart-total-area').innerHTML=`
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mute2);margin-bottom:4px"><span>Subtotal</span><span>Rs.${subtotal}</span></div>
+    ${discResult.itemDiscount>0?`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--sage);margin-bottom:3px"><span>🏷 Item Offers</span><span>-Rs.${discResult.itemDiscount}</span></div>`:''}
+    ${discResult.billDiscount>0?`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ember);margin-bottom:3px"><span>🏷 ${discResult.billLabel}</span><span>-Rs.${discResult.billDiscount}</span></div>`:''}
+    ${discResult.manualUsed?`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--sage);margin-bottom:3px"><span>🏷 ${discResult.label}</span><span>-Rs.${discResult.discount}</span></div>`:''}
+    <div class="bill-total"><span>Total${discResult.discount>0?' (after offers)':''}</span><span>Rs.${netTotal}</span></div>`;
+  showOv('cart-ov');
+}
+async function placeOrder(){
+  if(!currentSession){toast('No active session','err');return;}
+  if(!cartCount()){toast('Cart is empty','err');return;}
+  // Check session still active
+  const sessions=await api('/api/sessions');
+  const sess=sessions.find(s=>s.id===currentSession.id);
+  if(!sess||sess.status!=='active'){toast('Session is closed. Orders cannot be placed.','err');return;}
+  const items=Object.entries(cart).map(([id,qty])=>{
+    const it=menuItems.find(i=>i.id===id);
+    return {item_id:id,item_name:it.name,qty,price:it.price,orig_price:it.orig_price||it.price,emoji:it.emoji};
+  });
+  const res=await api('/api/orders','POST',{session_id:currentSession.id,items});
+  if(res.ok){
+    cart={};closeOv('cart-ov');updateCartBar();
+    renderPanel('dashboard');
+    toast('Order placed! Awaiting admin approval ✅','ok');
+  } else {
+    toast(res.error||'Could not place order','err');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   ADMIN DASHBOARD
+═══════════════════════════════════════════════════════ */
+async function renderAdminDash(p){
+  const [sessions,pendingOrders,analytics]=await Promise.all([
+    api('/api/sessions?status=active'),api('/api/orders?status=pending'),api('/api/analytics')
+  ]);
+  const payReqSessions=sessions.filter(s=>s.payment_requested);
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">Dashboard</div><div class="live-pill">LIVE</div></div>
+  <div class="sgrid">
+    <div class="scard" style="--sc-color:var(--gold)"><div class="sc-val" style="font-size:22px">Rs.${analytics.summary.today_revenue.toLocaleString()}</div><div class="sc-label">Today Sales</div></div>
+    <div class="scard" style="--sc-color:var(--sage)"><div class="sc-val">${sessions.length}</div><div class="sc-label">Active Tables</div></div>
+    <div class="scard" style="--sc-color:var(--ember)"><div class="sc-val">${pendingOrders.length}</div><div class="sc-label">Pending Orders</div></div>
+    <div class="scard" style="--sc-color:var(--rose)"><div class="sc-val">${payReqSessions.length}</div><div class="sc-label">Payment Requests</div></div>
+    <div class="scard" style="--sc-color:var(--amber)"><div class="sc-val">${analytics.summary.total_customers}</div><div class="sc-label">Total Customers</div></div>
+    <div class="scard" style="--sc-color:var(--sky)"><div class="sc-val">Rs.${analytics.summary.total_revenue.toLocaleString()}</div><div class="sc-label">All-time Revenue</div></div>
+  </div>
+  ${payReqSessions.length?`<div class="card" style="border-color:rgba(200,90,42,.4);margin-bottom:1rem">
+    <div class="card-hd" style="background:rgba(200,90,42,.1)"><div class="card-title">🔔 Payment Requests (${payReqSessions.length})</div></div>
+    <div class="card-body">
+      ${payReqSessions.map(s=>`<div class="serve-row">
+        <div><div style="font-weight:700">${s.customer_name} <span style="font-size:11px;color:var(--mute2)">📞${s.mobile}</span></div>
+        <div style="font-size:11px;color:var(--mute2)">Table ${s.table_num} · ${s.guests} guests · ${ago(s.created_at)}</div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-amber btn-xs" onclick="openPayment('${s.id}')">💳 Process Payment</button>
+          <button class="btn btn-ghost btn-xs" onclick="printBill('${s.id}')">🖨️</button>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`:''}
+  ${pendingOrders.length?`<div class="card">
+    <div class="card-hd">
+      <div class="card-title">⏳ Pending Orders (${pendingOrders.length})</div>
+      <button class="btn btn-sage btn-sm" onclick="approveSelectedItems()">✓ Approve Selected</button>
+    </div>
+    <div class="card-body">
+      ${pendingOrders.map(o=>`<div class="ocard" style="margin-bottom:8px">
+        <div class="ocard-hd">
+          <span class="oid">#${o.id.slice(-6)}</span>
+          <span style="font-size:12px;color:var(--mute2)">${o.customer_name} · T${o.table_num} · ${ago(o.created_at)}</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-gold btn-xs" onclick="approveAllInOrder('${o.id}')">✓✓ All</button>
+            <button class="btn btn-sage btn-xs" onclick="approveCheckedInOrder('${o.id}')">✓ Checked</button>
+          </div>
+        </div>
+        <div class="ocard-body">
+          <div style="font-size:11px;color:var(--amber);margin-bottom:4px">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+              <input type="checkbox" class="order-all-cb" data-order="${o.id}" onchange="toggleOrderItems('${o.id}',this.checked)" style="accent-color:var(--gold)">
+              Select all
+            </label>
+          </div>
+          ${o.items.map(i=>`<div class="oitem">
+            <input type="checkbox" class="item-approve-cb" value="${i.id}" data-order="${o.id}" style="accent-color:var(--gold);margin-right:6px">
+            <span class="oitem-name">${i.emoji} ${i.item_name}</span>
+            <span class="oitem-qty">×${i.qty}</span>
+            <span class="oitem-price">Rs.${i.price*i.qty}</span>
+          </div>`).join('')}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`:''}
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem;margin-top:1rem">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">🪑 Active Sessions</div><button class="btn btn-gold btn-sm" onclick="openBooking()">+ New Session</button></div>
+      <div class="card-body">
+        ${sessions.length?sessions.map(s=>`<div class="serve-row ${s.payment_requested?'pay-req-card':''}">
+          <div><div style="font-weight:600">${s.customer_name} ${s.payment_requested?'<span class="pay-req-badge badge">💳 Pay Req</span>':''}</div>
+          <div style="font-size:11px;color:var(--mute2)">T${s.table_num} · ${s.guests}g · ${ago(s.created_at)}</div></div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sky btn-xs" onclick="openPayment('${s.id}')">💳</button>
+            <button class="btn btn-ghost btn-xs" onclick="printBill('${s.id}')">🖨️</button>
+          </div>
+        </div>`).join(''):`<div class="empty" style="padding:1rem"><div class="empty-s">No active sessions</div></div>`}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">📊 Quick Stats</div></div>
+      <div class="card-body">
+        <div style="font-size:13px;color:var(--mute2)">Repeat customers: <strong style="color:var(--gold)">${analytics.summary.repeat_customers}</strong></div>
+        <div style="font-size:13px;color:var(--mute2);margin-top:8px">Avg bill: <strong style="color:var(--cream)">Rs.${analytics.summary.avg_bill}</strong></div>
+        ${analytics.top_items.slice(0,3).map(it=>`<div class="chart-bar-h" style="margin-top:6px"><div class="cbh-label">${it.item_name}</div><div class="cbh-val" style="color:var(--gold)">${it.total_qty} sold</div></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SESSIONS
+═══════════════════════════════════════════════════════ */
+async function renderSessions(p){
+  const [active,closed]=await Promise.all([api('/api/sessions?status=active'),api('/api/sessions?status=closed')]);
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">Sessions</div><button class="btn btn-gold btn-sm" onclick="openBooking()">+ New Session</button></div>
+  <div class="card">
+    <div class="card-hd"><div class="card-title">Active Sessions (${active.length})</div></div>
+    <div class="card-body">
+      ${active.length?active.map(s=>`<div class="serve-row ${s.payment_requested?'pay-req-card':''}">
+        <div>
+          <div style="font-weight:600">${s.customer_name} ${s.payment_requested?'<span class="pay-req-badge badge">💳 Pay Request</span>':''}
+            <span style="font-size:11px;color:var(--mute2);margin-left:6px">📞${s.mobile}</span>
+          </div>
+          <div style="font-size:11px;color:var(--mute2)">Table ${s.table_num} · ${s.guests} guests · <span style="font-family:var(--ff-m);color:var(--gold)">${s.id}</span> · ${ago(s.created_at)}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-xs" onclick="showSessionId('${s.id}','${s.customer_name.replace(/'/g,"\\'")}',${s.table_num})">📋 ID</button>
+          <button class="btn btn-sky btn-xs" onclick="openPayment('${s.id}')">💳 Pay</button>
+          <button class="btn btn-ghost btn-xs" onclick="viewBill('${s.id}')">👁️ View</button>
+          <button class="btn btn-ghost btn-xs" onclick="printBill('${s.id}')">🖨️</button>
+        </div>
+      </div>`).join(''):`<div class="empty" style="padding:1rem"><div class="empty-s">No active sessions</div></div>`}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div class="card-title">Closed Sessions</div></div>
+    <div class="card-body-bare" style="overflow-x:auto">
+      <table class="dtable">
+        <thead><tr><th>Customer</th><th>Mobile</th><th>Table</th><th>Guests</th><th>Net Amount</th><th>Pay Mode</th><th>Closed</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${closed.slice(0,50).map(s=>`<tr>
+            <td style="font-weight:600">${s.customer_name}</td>
+            <td style="font-family:var(--ff-m);font-size:11px;color:var(--mute2)">${s.mobile}</td>
+            <td>T${s.table_num}</td>
+            <td>${s.guests}</td>
+            <td style="font-family:var(--ff-m);color:var(--gold)">Rs.${s.net_amount||0}</td>
+            <td><span class="badge b-approved">${s.pay_mode||'Cash'}</span></td>
+            <td style="font-size:11px;color:var(--mute2)">${ago(s.closed_at)}</td>
+            <td><button class="btn btn-ghost btn-xs" onclick="printBill('${s.id}')">🖨️</button></td>
+          </tr>`).join('')||'<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:var(--mute2)">No closed sessions</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+function showSessionId(sid,name,table){
+  document.getElementById('qr-sid').textContent=sid;
+  document.getElementById('qr-details').textContent=`${name} · Table ${table}`;
+  showOv('qr-ov');
+}
+
+/* ═══════════════════════════════════════════════════════
+   BOOKING
+═══════════════════════════════════════════════════════ */
+async function openBooking(){
+  const tbls=tables.filter(t=>t.status==='available');
+  const sel=document.getElementById('bk-table');
+  sel.innerHTML=tbls.map(t=>`<option value="${t.num}">Table ${t.num} (cap:${t.capacity}${t.location?' · '+t.location:''})</option>`).join('');
+  document.getElementById('bk-name').value='';
+  document.getElementById('bk-mob').value='';
+  document.getElementById('bk-guests').value=2;
+  document.getElementById('bk-repeat-info').style.display='none';
+  showOv('book-ov');
+}
+async function checkBookRepeat(){
+  const mob=document.getElementById('bk-mob').value.trim();
+  if(mob.length>=10){
+    const log=await api('/api/customer_log');
+    const found=log.find(c=>c.mobile===mob);
+    if(found&&found.visits>0){
+      document.getElementById('bk-repeat-info').style.display='block';
+      document.getElementById('bk-repeat-detail').textContent=`${found.visits} visits · Rs.${found.total_spent||0} spent · Last: ${ago(found.last_visit)}`;
+    } else document.getElementById('bk-repeat-info').style.display='none';
+  }
+}
+async function confirmBooking(){
+  const name=v('bk-name').trim(),mob=v('bk-mob').trim(),guests=+v('bk-guests'),tableNum=+v('bk-table');
+  if(!name||!mob||mob.length<10){toast('Fill name and valid mobile','err');return;}
+  const loyalty=document.getElementById('bk-extra-disc')?.checked?5:0;
+  const sid='sess_'+Date.now()+'_'+tableNum;
+  const res=await api('/api/sessions','POST',{id:sid,table_num:tableNum,customer_name:name,mobile:mob,guests,loyalty_discount:loyalty});
+  if(res.ok){
+    closeOv('book-ov');await loadCache();
+    document.getElementById('qr-sid').textContent=sid;
+    document.getElementById('qr-details').textContent=`${name} · Table ${tableNum} · ${guests} guests${loyalty?' · 5% loyalty':''}`;
+    showOv('qr-ov');
+    renderPanel(activeTab);
+    toast(`Session started for ${name} at Table ${tableNum}`,'ok');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   ADMIN ORDERS — Fix #1: show customer name & phone session-wise
+═══════════════════════════════════════════════════════ */
+async function renderAdminOrders(p){
+  const orders=await api('/api/orders');
+  const active=orders.filter(o=>o.status!=='closed');
+  // Group by session for session-wise view
+  const bySess={};
+  active.forEach(o=>{
+    if(!bySess[o.session_id]) bySess[o.session_id]={customer_name:o.customer_name,mobile:o.mobile,table_num:o.table_num,orders:[]};
+    bySess[o.session_id].orders.push(o);
+  });
+
+  // Count pending items across all orders for bulk approve button
+  const allPendingItems=active.flatMap(o=>o.items.filter(i=>i.status==='pending'));
+
+  p.innerHTML=`
+  <div class="sh">
+    <div class="sh-title">Orders (Session-wise)</div>
+    ${allPendingItems.length?`<button class="btn btn-sage btn-sm" onclick="approveSelectedItems()">✓ Approve Selected Items</button>`:''}
+  </div>
+  ${Object.entries(bySess).length?Object.entries(bySess).map(([sid,sg])=>`
+  <div class="card" style="margin-bottom:1.2rem">
+    <div class="card-hd" style="flex-direction:column;align-items:flex-start;gap:4px">
+      <div style="display:flex;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap;gap:8px">
+        <div>
+          <span style="font-weight:700;font-size:15px">${sg.customer_name}</span>
+          <span style="font-size:12px;color:var(--mute2);margin-left:8px">📞${sg.mobile}</span>
+          <span style="font-size:11px;color:var(--mute2);margin-left:8px">Table ${sg.table_num}</span>
+        </div>
+        <span style="font-family:var(--ff-m);font-size:10px;color:var(--gold)">${sid}</span>
+      </div>
+      <div style="font-size:11px;color:var(--mute2)">${sg.orders.length} order batch(es) · 
+        ${sg.orders.flatMap(o=>o.items).filter(i=>i.status==='pending').length} pending items</div>
+    </div>
+    <div class="card-body">
+      ${sg.orders.map(o=>`
+      <div class="ocard" style="margin-bottom:8px;border-color:rgba(74,122,181,.25)">
+        <div class="ocard-hd">
+          <span class="oid">#${o.id.slice(-6)}</span>
+          <span style="font-size:12px;color:var(--mute2)">${ago(o.created_at)}</span>
+          <span class="badge b-${o.status}">${o.status}</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            ${o.waiter_id
+              ? `<span style="font-size:11px;color:var(--sky)">🤵 Waiter assigned</span>`
+              : `<button class="btn btn-sky btn-xs" onclick="openAssignWaiter('${o.id}')">+ Assign Waiter</button>`}
+            ${o.status==='pending'||o.status==='approved'?`<button class="btn btn-danger btn-xs" onclick="deleteOrder('${o.id}')">🗑️</button>`:''}
+          </div>
+        </div>
+        <div class="ocard-body">
+          ${o.status==='pending'?`<div style="font-size:11px;color:var(--amber);margin-bottom:6px;display:flex;align-items:center;gap:6px">
+            <input type="checkbox" class="order-all-cb" data-order="${o.id}" onchange="toggleOrderItems('${o.id}',this.checked)" style="accent-color:var(--gold)">
+            <span>Select all items in this batch</span>
+          </div>`:''}
+          ${o.items.map(i=>`
+          <div class="kt-item ${i.dispute?'dispute-item':''}">
+            <div style="display:flex;align-items:flex-start;gap:8px;flex:1">
+              ${i.status==='pending'?`<input type="checkbox" class="item-approve-cb" value="${i.id}" data-order="${o.id}" style="accent-color:var(--gold);margin-top:3px;flex-shrink:0">`:'<div style="width:16px;flex-shrink:0"></div>'}
+              <div style="flex:1">
+                <div class="kt-iname">${i.emoji} ${i.item_name} ${i.dispute?'<span class="badge b-dispute">⚠️ DISPUTE</span>':''}</div>
+                <div class="partial-progress">
+                  <span>Ord: <strong>${i.qty}</strong></span>
+                  ${i.qty_ready>0?`<span style="color:var(--sage)">Ready: <strong>${i.qty_ready}</strong></span>`:''}
+                  ${i.qty_served>0?`<span style="color:var(--sky)">Served: <strong>${i.qty_served}</strong></span>`:''}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="badge b-${i.status}">${i.status}</span>
+              ${(i.status==='ready'||i.status==='partial_ready')?`<button class="btn btn-sky btn-xs" onclick="servePartial('${i.id}',${i.qty},${i.qty_served})">Serve</button>`:''}
+            </div>
+          </div>`).join('')}
+          ${o.status==='pending'?`<div style="margin-top:8px;display:flex;gap:6px">
+            <button class="btn btn-sage btn-sm" onclick="approveCheckedInOrder('${o.id}')">✓ Approve Checked</button>
+            <button class="btn btn-gold btn-sm" onclick="approveAllInOrder('${o.id}')">✓✓ Approve All</button>
+          </div>`:''}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`).join(''):`<div class="empty"><div class="empty-ic">📋</div><div class="empty-t">No active orders</div></div>`}`;
+}
+
+function toggleOrderItems(oid, checked){
+  document.querySelectorAll(`.item-approve-cb[data-order="${oid}"]`).forEach(cb=>cb.checked=checked);
+}
+
+async function approveCheckedInOrder(oid){
+  const ids=[...document.querySelectorAll(`.item-approve-cb[data-order="${oid}"]:checked`)].map(c=>c.value);
+  if(!ids.length){toast('Select items to approve','warn');return;}
+  await api('/api/order_items/approve_bulk','POST',{item_ids:ids});
+  renderPanel(activeTab); toast(`${ids.length} item(s) approved ✓`,'ok');
+}
+
+async function approveAllInOrder(oid){
+  await api(`/api/orders/${oid}/approve`,'POST');
+  renderPanel(activeTab); toast('All items approved ✓','ok');
+}
+
+async function approveSelectedItems(){
+  // Approve all checked items across all orders
+  const ids=[...document.querySelectorAll('.item-approve-cb:checked')].map(c=>c.value);
+  if(!ids.length){toast('Select items to approve','warn');return;}
+  await api('/api/order_items/approve_bulk','POST',{item_ids:ids});
+  renderPanel(activeTab); toast(`${ids.length} item(s) approved ✓`,'ok');
+}
+
+async function deleteOrder(oid){
+  if(!confirm('Delete this order? This cannot be undone.')) return;
+  const res=await api(`/api/orders/${oid}`,'DELETE');
+  if(res.ok){renderPanel(activeTab);toast('Order deleted','ok');}
+  else toast(res.error||'Cannot delete this order','err');
+}
+
+async function approveAndAssign(oid){
+  await api(`/api/orders/${oid}/approve`,'POST');
+  renderPanel(activeTab); toast('Order approved','ok');
+}
+
+// Waiter assignment — shown only if not yet assigned
+async function openAssignWaiter(oid){
+  const waiters=await api('/api/users?role=waiter');
+  if(!waiters.length){toast('No waiters registered. Add staff first.','err');return;}
+  document.getElementById('assign-form').innerHTML=`
+    <div style="font-size:12px;color:var(--mute2);margin-bottom:.75rem">Assign waiter to this order batch. Waiter cannot be changed after assignment.</div>
+    <div class="fgroup"><label class="flabel">Select Waiter</label>
+      <select class="fselect" id="assign-waiter-sel">
+        ${waiters.map(w=>`<option value="${w.id}">${w.name} (${w.mobile})</option>`).join('')}
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:1rem">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeOv('assign-ov')">Cancel</button>
+      <button class="btn btn-gold" style="flex:2" onclick="confirmAssignWaiter('${oid}')">Assign Waiter</button>
+    </div>`;
+  showOv('assign-ov');
+}
+async function confirmAssignWaiter(oid){
+  const wid=v('assign-waiter-sel');
+  if(!wid){toast('Select waiter','err');return;}
+  await api(`/api/orders/${oid}/assign`,'POST',{waiter_id:wid});
+  closeOv('assign-ov');renderPanel(activeTab);toast('Waiter assigned','ok');
+}
+
+function servePartial(iid,total,served){
+  const remaining=total-served;
+  if(remaining<=0){toast('All items already served','info');return;}
+  const cnt=prompt(`How many to mark as served? (${remaining} remaining)`,remaining);
+  if(cnt===null) return;
+  api(`/api/order_items/${iid}/served`,'POST',{qty_served:Math.min(+cnt,remaining)}).then(()=>{renderPanel(activeTab);toast('Marked served','ok');});
+}
+
+/* ═══════════════════════════════════════════════════════
+   ADMIN MENU — Fix #7 & #8: combo orig price hint + item-level offer tags
+═══════════════════════════════════════════════════════ */
+async function renderAdminMenu(p){
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">Menu Management</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="renderMenuTree(document.getElementById('menu-tree-area'))">🌳 Tree</button>
+      <button class="btn btn-gold btn-sm" onclick="openAddItem()">+ Add Item</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Divisions</div><button class="btn btn-gold btn-xs" onclick="openCrud('division',null)">+ Add</button></div>
+      <div class="card-body">${menuTree.divisions.map(d=>`<div class="tree-row"><span style="flex:1;font-weight:600">${d.name}</span><button class="btn btn-ghost btn-xs" onclick="openCrud('division','${d.id}','${d.name}')">✏️</button><button class="btn btn-danger btn-xs" onclick="deleteHier('division','${d.id}')">🗑️</button></div>`).join('')||'<div style="color:var(--mute2);font-size:13px">No divisions</div>'}</div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Sections</div><button class="btn btn-gold btn-xs" onclick="openCrud('section',null)">+ Add</button></div>
+      <div class="card-body">${menuTree.sections.map(s=>{const d=menuTree.divisions.find(x=>x.id===s.division_id);return `<div class="tree-row"><div style="flex:1"><div style="font-weight:600">${s.name}</div><div style="font-size:10px;color:var(--mute2)">${d?.name||'—'}</div></div><button class="btn btn-ghost btn-xs" onclick="openCrud('section','${s.id}','${s.name}','${s.division_id}')">✏️</button><button class="btn btn-danger btn-xs" onclick="deleteHier('section','${s.id}')">🗑️</button></div>`;}).join('')||'<div style="color:var(--mute2);font-size:13px">No sections</div>'}</div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Departments</div><button class="btn btn-gold btn-xs" onclick="openCrud('department',null)">+ Add</button></div>
+      <div class="card-body">${menuTree.departments.map(d=>{const s=menuTree.sections.find(x=>x.id===d.section_id);return `<div class="tree-row"><div style="flex:1"><div style="font-weight:600">${d.name}</div><div style="font-size:10px;color:var(--mute2)">${s?.name||'—'}</div></div><button class="btn btn-ghost btn-xs" onclick="openCrud('department','${d.id}','${d.name}','${d.section_id}')">✏️</button><button class="btn btn-danger btn-xs" onclick="deleteHier('department','${d.id}')">🗑️</button></div>`;}).join('')||'<div style="color:var(--mute2);font-size:13px">No departments</div>'}</div>
+    </div>
+  </div>
+  <div id="menu-tree-area"></div>
+  <div class="card">
+    <div class="card-hd"><div class="card-title">All Items (${menuItems.length})</div></div>
+    <div class="card-body-bare" style="overflow-x:auto">
+      <table class="dtable">
+        <thead><tr><th>Item</th><th>Department</th><th>Price</th><th>Offers Tagged</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${menuItems.map(it=>`<tr>
+            <td style="font-weight:600">${it.emoji} ${it.name} ${it.is_combo?'<span class="badge b-combo">COMBO</span>':''}</td>
+            <td style="font-size:12px;color:var(--mute2)">${it.dept_name||'—'}</td>
+            <td style="font-family:var(--ff-m);color:var(--gold)">Rs.${it.price}${it.orig_price?`<span style="text-decoration:line-through;color:var(--mute);font-size:11px;margin-left:5px">Rs.${it.orig_price}</span>`:''}</td>
+            <td>${(it.offer_ids||[]).map(oid=>{const o=offers.find(x=>x.id===oid);return o?`<span class="badge b-offer" style="margin-right:3px">${o.name}</span>`:''}).join('') || '<span style="color:var(--mute);font-size:11px">None</span>'}</td>
+            <td><span class="badge ${it.available?'b-ready':'b-closed'}">${it.available?'Active':'Off'}</span></td>
+            <td><div style="display:flex;gap:5px">
+              <button class="btn btn-ghost btn-xs" onclick="openEditItem('${it.id}')">✏️</button>
+              <button class="btn btn-danger btn-xs" onclick="deleteItem('${it.id}')">🗑️</button>
+              <button class="btn btn-ghost btn-xs" onclick="toggleItem('${it.id}',${it.available})">${it.available?'Off':'On'}</button>
+            </div></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderMenuTree(container){
+  if(!container) return;
+  let html='<div class="card"><div class="card-hd"><div class="card-title">Menu Tree</div></div><div class="card-body">';
+  menuTree.divisions.forEach(div=>{
+    html+=`<div style="margin-bottom:1rem"><div style="font-weight:700;color:var(--gold);margin-bottom:6px">📁 ${div.name}</div>`;
+    menuTree.sections.filter(s=>s.division_id===div.id).forEach(sec=>{
+      html+=`<div style="margin-left:16px;margin-bottom:8px"><div style="font-weight:600;color:var(--pale)">📂 ${sec.name}</div>`;
+      menuTree.departments.filter(d=>d.section_id===sec.id).forEach(dept=>{
+        const items=menuItems.filter(i=>i.department_id===dept.id);
+        html+=`<div style="margin-left:20px"><div style="color:var(--mute2);font-weight:600">🗂 ${dept.name} (${items.length})</div>`;
+        html+=items.map(it=>`<div style="margin-left:20px;font-size:12px;padding:3px 0;color:var(--mute2)">${it.emoji} ${it.name} — Rs.${it.price}</div>`).join('');
+        html+='</div>';
+      });
+      html+='</div>';
+    });
+    html+='</div>';
+  });
+  html+='</div></div>';
+  container.innerHTML=html;
+}
+
+function openCrud(type,id,name='',parentId=''){
+  const isEdit=!!id;
+  let formHtml='';
+  if(type==='division'){
+    formHtml=`<div class="fgroup"><label class="flabel">Division Name</label><input class="finput" id="crud-name" value="${name}" placeholder="e.g. Food"></div>`;
+  } else if(type==='section'){
+    formHtml=`<div class="fgroup"><label class="flabel">Section Name</label><input class="finput" id="crud-name" value="${name}" placeholder="e.g. Starters"></div>
+    <div class="fgroup"><label class="flabel">Under Division</label><select class="fselect" id="crud-parent">${menuTree.divisions.map(d=>`<option value="${d.id}" ${d.id===parentId?'selected':''}>${d.name}</option>`).join('')}</select></div>`;
+  } else if(type==='department'){
+    formHtml=`<div class="fgroup"><label class="flabel">Department Name</label><input class="finput" id="crud-name" value="${name}" placeholder="e.g. Veg Starters"></div>
+    <div class="fgroup"><label class="flabel">Under Section</label><select class="fselect" id="crud-parent">${menuTree.sections.map(s=>`<option value="${s.id}" ${s.id===parentId?'selected':''}>${s.name}</option>`).join('')}</select></div>`;
+  }
+  document.getElementById('crud-title').textContent=(isEdit?'Edit ':'Add ')+type.charAt(0).toUpperCase()+type.slice(1);
+  document.getElementById('crud-form').innerHTML=formHtml+`<div style="display:flex;gap:8px;margin-top:1rem"><button class="btn btn-ghost" style="flex:1" onclick="closeOv('crud-ov')">Cancel</button><button class="btn btn-gold" style="flex:2" onclick="saveCrud('${type}','${id||''}')">Save</button></div>`;
+  showOv('crud-ov');
+}
+async function saveCrud(type,id){
+  const name=v('crud-name'),parentId=v('crud-parent');
+  if(!name){toast('Enter a name','err');return;}
+  if(id){
+    const d={name};
+    if(type==='section') d.division_id=parentId;
+    if(type==='department') d.section_id=parentId;
+    await api(`/api/${type}s/${id}`,'PUT',d);
+  } else {
+    const d={name};
+    if(type==='section') d.division_id=parentId;
+    if(type==='department') d.section_id=parentId;
+    await api(`/api/${type}s`,'POST',d);
+  }
+  await loadCache(); closeOv('crud-ov'); renderPanel('menu'); toast('Saved','ok');
+}
+async function deleteHier(type,id){
+  if(!confirm(`Delete this ${type}? This may affect linked items.`)) return;
+  await api(`/api/${type}s/${id}`,'DELETE');
+  await loadCache(); renderPanel('menu'); toast('Deleted','ok');
+}
+
+function openAddItem(){ buildAddItemForm(null); }
+async function openEditItem(id){
+  const item=menuItems.find(i=>i.id===id); if(!item) return;
+  buildAddItemForm(item);
+}
+
+// Fix #7: auto-calc combo orig price + hint
+// Fix #8: item-level offer selection
+function buildAddItemForm(item){
+  const isEdit=!!item;
+  const tags=(item?.tags||[]).join(', ');
+  const selectedOfferIds=item?.offer_ids||[];
+  document.getElementById('additem-title').textContent=isEdit?'Edit Menu Item':'Add Menu Item';
+  document.getElementById('additem-form').innerHTML=`
+  <div class="frow">
+    <div class="fgroup"><label class="flabel">Name *</label><input class="finput" id="ai-name" value="${item?.name||''}"></div>
+    <div class="fgroup"><label class="flabel">Emoji</label><input class="finput" id="ai-emoji" value="${item?.emoji||'🍽'}" style="font-size:24px;text-align:center"></div>
+  </div>
+  <div class="frow">
+    <div class="fgroup"><label class="flabel">Selling Price (Rs.) *</label><input class="finput" id="ai-price" type="number" value="${item?.price||''}" oninput="updateComboOrigHint()"></div>
+    <div class="fgroup"><label class="flabel">Orig/MRP Price (Rs.)</label><input class="finput" id="ai-orig-price" type="number" value="${item?.orig_price||''}" placeholder="If item is on sale"></div>
+  </div>
+  <div class="fgroup"><label class="flabel">Department</label>
+    <select class="fselect" id="ai-dept">
+      <option value="">-- None --</option>
+      ${menuTree.departments.map(d=>{const s=menuTree.sections.find(x=>x.id===d.section_id);const dv=menuTree.divisions.find(x=>x.id===s?.division_id);return `<option value="${d.id}" ${item?.department_id===d.id?'selected':''}>${dv?.name||''} → ${s?.name||''} → ${d.name}</option>`;}).join('')}
+    </select>
+  </div>
+  <div class="fgroup"><label class="flabel">Description</label><textarea class="ftextarea" id="ai-desc">${item?.description||''}</textarea></div>
+  <div class="fgroup"><label class="flabel">Tags (comma separated)</label><input class="finput" id="ai-tags" value="${tags}"></div>
+  
+  <!-- Fix #8: Item-level offer tags -->
+  <div class="fgroup">
+    <label class="flabel">Offers for this Item (select multiple)</label>
+    <div style="max-height:140px;overflow-y:auto;background:var(--ink3);border:1px solid var(--line);border-radius:8px;padding:8px" id="item-offer-picker">
+      ${offers.length?offers.map(o=>`
+        <label style="display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;font-size:13px">
+          <input type="checkbox" value="${o.id}" class="item-offer-cb" ${selectedOfferIds.includes(o.id)?'checked':''} style="accent-color:var(--gold)">
+          <div><div style="font-weight:600">${o.name}</div><div style="font-size:10px;color:var(--mute2)">${offerTypeLabel(o)} · ${o.description}</div></div>
+        </label>`).join(''):'<div style="color:var(--mute2);font-size:12px">No offers defined yet. Create offers in Offers tab first.</div>'}
+    </div>
+  </div>
+  
+  <div class="frow">
+    <div class="fgroup"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="ai-avail" ${item?.available||!item?'checked':''} style="accent-color:var(--gold)"> Available</label></div>
+    <div class="fgroup"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="ai-combo" ${item?.is_combo?'checked':''} onchange="toggleComboFields()" style="accent-color:var(--sky)"> Is Combo</label></div>
+    <div class="fgroup"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="ai-liked" ${item?.liked?'checked':''} style="accent-color:var(--rose)"> Chef's Pick</label></div>
+  </div>
+  
+  <div id="combo-fields" style="${item?.is_combo?'':'display:none'}">
+    <div class="fgroup">
+      <label class="flabel">Combo Items (select items to include)</label>
+      <div style="max-height:180px;overflow-y:auto;background:var(--ink3);border:1px solid var(--line);border-radius:8px;padding:8px" id="combo-item-picker">
+        ${menuItems.filter(i=>i.id!==item?.id&&!i.is_combo).map(i=>`
+          <label style="display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;font-size:13px">
+            <input type="checkbox" value="${i.id}" class="combo-item-cb" ${(item?.combo_items||[]).includes(i.id)?'checked':''} style="accent-color:var(--sky)" onchange="updateComboOrigHint()">
+            ${i.emoji} ${i.name} — Rs.${i.price}
+          </label>`).join('')}
+      </div>
+    </div>
+    <!-- Fix #7: Combo original price hint -->
+    <div id="combo-orig-hint" style="background:rgba(74,122,181,.1);border:1px solid rgba(74,122,181,.2);border-radius:8px;padding:10px;font-size:13px;margin-bottom:.75rem">
+      <div id="combo-hint-text" style="color:var(--sky)">💡 Select combo items above to see total</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:1rem">
+    <button class="btn btn-ghost" style="flex:1" onclick="closeOv('additem-ov')">Cancel</button>
+    <button class="btn btn-gold" style="flex:2" onclick="saveItem('${item?.id||''}')">Save Item</button>
+  </div>`;
+  // Populate hint if editing combo
+  if(item?.is_combo) updateComboOrigHint();
+  showOv('additem-ov');
+}
+
+function toggleComboFields(){
+  document.getElementById('combo-fields').style.display=document.getElementById('ai-combo').checked?'block':'none';
+  updateComboOrigHint();
+}
+
+function updateComboOrigHint(){
+  const hint=document.getElementById('combo-hint-text'); if(!hint) return;
+  const checked=[...document.querySelectorAll('.combo-item-cb:checked')].map(c=>c.value);
+  if(!checked.length){hint.textContent='💡 Select combo items to see total';return;}
+  const total=checked.reduce((sum,id)=>{const it=menuItems.find(x=>x.id===id);return sum+(it?it.price:0);},0);
+  const sellingPrice=parseFloat(document.getElementById('ai-price')?.value||0);
+  const saving=sellingPrice?total-sellingPrice:null;
+  hint.innerHTML=`📊 Sum of selected items: <strong style="color:var(--gold)">Rs.${total}</strong>${saving!==null&&saving>0?` · Customer saves <strong style="color:var(--sage)">Rs.${saving}</strong> on this combo`:''}`;
+  // Auto-fill orig price if not set
+  const origInput=document.getElementById('ai-orig-price');
+  if(origInput&&!origInput.value) origInput.value=total;
+}
+
+async function saveItem(editId){
+  const name=v('ai-name'),price=+v('ai-price');
+  if(!name||!price){toast('Fill name and price','err');return;}
+  const comboChecked=[...document.querySelectorAll('.combo-item-cb:checked')].map(c=>c.value);
+  const offerChecked=[...document.querySelectorAll('.item-offer-cb:checked')].map(c=>c.value);
+  const d={
+    name,price,emoji:v('ai-emoji')||'🍽',
+    orig_price:+v('ai-orig-price')||null,
+    department_id:v('ai-dept')||null,
+    description:v('ai-desc'),
+    tags:v('ai-tags').split(',').map(t=>t.trim()).filter(Boolean),
+    offer_ids:offerChecked,
+    available:document.getElementById('ai-avail').checked,
+    is_combo:document.getElementById('ai-combo').checked,
+    combo_items:comboChecked,
+    liked:document.getElementById('ai-liked').checked,
+  };
+  if(editId) await api(`/api/menu/items/${editId}`,'PUT',d);
+  else await api('/api/menu/items','POST',d);
+  await loadCache(); closeOv('additem-ov'); renderPanel('menu'); toast(editId?'Item updated':'Item added','ok');
+}
+async function deleteItem(id){
+  if(!confirm('Delete this item?')) return;
+  await api(`/api/menu/items/${id}`,'DELETE');
+  await loadCache(); renderPanel('menu'); toast('Deleted','ok');
+}
+async function toggleItem(id,current){
+  const item=menuItems.find(i=>i.id===id); if(!item) return;
+  await api(`/api/menu/items/${id}`,'PUT',{...item,available:!current});
+  await loadCache(); renderPanel('menu');
+}
+
+/* ═══════════════════════════════════════════════════════
+   TABLES
+═══════════════════════════════════════════════════════ */
+async function renderTables(p){
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">Tables</div><button class="btn btn-gold btn-sm" onclick="openAddTable()">+ Add Table</button></div>
+  <div class="tmap">
+    ${tables.map(t=>`<div class="tcell ${t.status}" onclick="${t.status==='available'?`openBookingForTable(${t.num})`:''}">
+      <div class="tnum" style="color:${t.status==='available'?'var(--sage)':'var(--rose)'}">T${t.num}</div>
+      <div style="font-size:10px;color:var(--mute2)">Cap: ${t.capacity}</div>
+      <div class="tinfo">${t.status==='available'?'Available':'Occupied'}</div>
+      ${t.location?`<div style="font-size:9px;color:var(--mute)">${t.location}</div>`:''}
+      <div style="margin-top:6px;display:flex;gap:4px;justify-content:center">
+        <button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();openEditTable('${t.id}',${t.num},${t.capacity},'${t.location||''}')">✏️</button>
+        <button class="btn btn-danger btn-xs" onclick="event.stopPropagation();deleteTable('${t.id}')">🗑️</button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+function openAddTable(){
+  document.getElementById('crud-title').textContent='Add Table';
+  document.getElementById('crud-form').innerHTML=`<div class="frow"><div class="fgroup"><label class="flabel">Table Number</label><input class="finput" id="t-num" type="number" min="1"></div><div class="fgroup"><label class="flabel">Capacity</label><input class="finput" id="t-cap" type="number" min="1" value="4"></div></div><div class="fgroup"><label class="flabel">Location / Area</label><input class="finput" id="t-loc" placeholder="e.g. Garden, Rooftop"></div><div style="display:flex;gap:8px;margin-top:1rem"><button class="btn btn-ghost" style="flex:1" onclick="closeOv('crud-ov')">Cancel</button><button class="btn btn-gold" style="flex:2" onclick="saveTable('')">Add</button></div>`;
+  showOv('crud-ov');
+}
+function openEditTable(id,num,cap,loc){
+  document.getElementById('crud-title').textContent='Edit Table';
+  document.getElementById('crud-form').innerHTML=`<div class="frow"><div class="fgroup"><label class="flabel">Table Number</label><input class="finput" id="t-num" type="number" value="${num}"></div><div class="fgroup"><label class="flabel">Capacity</label><input class="finput" id="t-cap" type="number" value="${cap}"></div></div><div class="fgroup"><label class="flabel">Location</label><input class="finput" id="t-loc" value="${loc}"></div><div style="display:flex;gap:8px;margin-top:1rem"><button class="btn btn-ghost" style="flex:1" onclick="closeOv('crud-ov')">Cancel</button><button class="btn btn-gold" style="flex:2" onclick="saveTable('${id}')">Save</button></div>`;
+  showOv('crud-ov');
+}
+async function saveTable(id){
+  const num=+v('t-num'),cap=+v('t-cap'),loc=v('t-loc');
+  if(!num||!cap){toast('Fill number and capacity','err');return;}
+  if(id) await api(`/api/tables/${id}`,'PUT',{num,capacity:cap,location:loc});
+  else await api('/api/tables','POST',{num,capacity:cap,location:loc});
+  await loadCache(); closeOv('crud-ov'); renderPanel('tables'); toast('Saved','ok');
+}
+async function deleteTable(id){
+  if(!confirm('Delete table?')) return;
+  await api(`/api/tables/${id}`,'DELETE');
+  await loadCache(); renderPanel('tables');
+}
+function openBookingForTable(num){ openBooking().then(()=>{document.getElementById('bk-table').value=num;}); }
+
+/* ═══════════════════════════════════════════════════════
+   STAFF
+═══════════════════════════════════════════════════════ */
+async function renderStaff(p){
+  const users=await api('/api/users');
+  const waiters=users.filter(u=>u.role==='waiter');
+  const kitchen=users.filter(u=>u.role==='kitchen');
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">Staff Management</div><button class="btn btn-gold btn-sm" onclick="openAddStaff()">+ Add Staff</button></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">🤵 Waiters (${waiters.length})</div></div>
+      <div class="card-body">${waiters.map(w=>`<div class="serve-row"><div><div style="font-weight:600">${w.name}</div><div style="font-size:11px;color:var(--mute2)">${w.mobile}</div></div><div style="display:flex;gap:5px"><button class="btn btn-ghost btn-xs" onclick="openEditStaff('${w.id}','${w.name}','${w.mobile}','${w.role}')">✏️</button><button class="btn btn-danger btn-xs" onclick="deleteStaff('${w.id}')">🗑️</button></div></div>`).join('')||'<div style="color:var(--mute2);font-size:13px">No waiters</div>'}</div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">👨‍🍳 Kitchen (${kitchen.length})</div></div>
+      <div class="card-body">${kitchen.map(w=>`<div class="serve-row"><div><div style="font-weight:600">${w.name}</div><div style="font-size:11px;color:var(--mute2)">${w.mobile}</div></div><div style="display:flex;gap:5px"><button class="btn btn-ghost btn-xs" onclick="openEditStaff('${w.id}','${w.name}','${w.mobile}','${w.role}')">✏️</button><button class="btn btn-danger btn-xs" onclick="deleteStaff('${w.id}')">🗑️</button></div></div>`).join('')||'<div style="color:var(--mute2);font-size:13px">No kitchen staff</div>'}</div>
+    </div>
+  </div>`;
+}
+function openAddStaff(){
+  document.getElementById('crud-title').textContent='Add Staff';
+  document.getElementById('crud-form').innerHTML=`<div class="frow"><div class="fgroup"><label class="flabel">Name</label><input class="finput" id="st-name"></div><div class="fgroup"><label class="flabel">Mobile</label><input class="finput" id="st-mob" type="tel"></div></div><div class="fgroup"><label class="flabel">Role</label><select class="fselect" id="st-role"><option value="waiter">Waiter</option><option value="kitchen">Kitchen</option><option value="admin">Admin</option></select></div><div style="display:flex;gap:8px;margin-top:1rem"><button class="btn btn-ghost" style="flex:1" onclick="closeOv('crud-ov')">Cancel</button><button class="btn btn-gold" style="flex:2" onclick="saveStaff('')">Add</button></div>`;
+  showOv('crud-ov');
+}
+function openEditStaff(id,name,mob,role){
+  document.getElementById('crud-title').textContent='Edit Staff';
+  document.getElementById('crud-form').innerHTML=`<div class="frow"><div class="fgroup"><label class="flabel">Name</label><input class="finput" id="st-name" value="${name}"></div><div class="fgroup"><label class="flabel">Mobile</label><input class="finput" id="st-mob" value="${mob}"></div></div><div class="fgroup"><label class="flabel">Role</label><select class="fselect" id="st-role"><option value="waiter" ${role==='waiter'?'selected':''}>Waiter</option><option value="kitchen" ${role==='kitchen'?'selected':''}>Kitchen</option><option value="admin" ${role==='admin'?'selected':''}>Admin</option></select></div><div style="display:flex;gap:8px;margin-top:1rem"><button class="btn btn-ghost" style="flex:1" onclick="closeOv('crud-ov')">Cancel</button><button class="btn btn-gold" style="flex:2" onclick="saveStaff('${id}')">Save</button></div>`;
+  showOv('crud-ov');
+}
+async function saveStaff(id){
+  const name=v('st-name'),mobile=v('st-mob'),role=v('st-role');
+  if(!name||!mobile||mobile.length<10){toast('Fill all fields with valid mobile','err');return;}
+  if(id) await api(`/api/users/${id}`,'PUT',{name,mobile,role});
+  else await api('/api/users','POST',{name,mobile,role});
+  closeOv('crud-ov'); renderPanel('staff'); toast('Saved','ok');
+}
+async function deleteStaff(id){
+  if(!confirm('Remove staff member?')) return;
+  await api(`/api/users/${id}`,'DELETE');
+  renderPanel('staff'); toast('Removed','ok');
+}
+
+/* ═══════════════════════════════════════════════════════
+   BILLING — Fix #2: full payment flow
+═══════════════════════════════════════════════════════ */
+async function renderAdminBilling(p){
+  const [active,closed]=await Promise.all([api('/api/sessions?status=active'),api('/api/sessions?status=closed')]);
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">Billing</div></div>
+  ${active.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;margin-bottom:1.5rem">
+    ${active.map(s=>`
+    <div class="card ${s.payment_requested?'pay-req-card':''}">
+      <div class="card-hd">
+        <div>
+          <div style="font-weight:700">${s.customer_name} ${s.payment_requested?'<span class="pay-req-badge badge">💳 Pay Request</span>':''}</div>
+          <div style="font-size:11px;color:var(--mute2)">Table ${s.table_num} · ${s.mobile} · ${ago(s.created_at)}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-gold btn-sm" onclick="openPayment('${s.id}')">💳 Pay</button>
+          <button class="btn btn-ghost btn-sm" onclick="printBill('${s.id}')">🖨️</button>
+        </div>
+      </div>
+      <div class="card-body" id="bill-preview-${s.id}"><div style="font-size:12px;color:var(--mute2)">Loading…</div></div>
+    </div>`).join('')}
+  </div>`:'<div class="card"><div class="card-body"><div class="empty" style="padding:1rem"><div class="empty-s">No active bills</div></div></div></div>'}
+  <div class="card">
+    <div class="card-hd"><div class="card-title">Closed Bills</div></div>
+    <div class="card-body-bare" style="overflow-x:auto">
+      <table class="dtable">
+        <thead><tr><th>Customer</th><th>Mobile</th><th>Table</th><th>Gross</th><th>Net</th><th>Mode</th><th>Discount</th><th>Closed</th><th></th></tr></thead>
+        <tbody>
+          ${closed.slice(0,50).map(s=>`<tr>
+            <td style="font-weight:600">${s.customer_name}</td>
+            <td style="font-family:var(--ff-m);font-size:11px">${s.mobile}</td>
+            <td>T${s.table_num}</td>
+            <td style="font-family:var(--ff-m);color:var(--mute2)">Rs.${s.gross_amount||s.net_amount||0}</td>
+            <td style="font-family:var(--ff-m);color:var(--gold)">Rs.${s.net_amount||0}</td>
+            <td><span class="badge b-approved">${s.pay_mode||'Cash'}</span></td>
+            <td style="font-size:11px;color:var(--sage)">${s.discount_info||'—'}</td>
+            <td style="font-size:11px;color:var(--mute2)">${ago(s.closed_at)}</td>
+            <td><button class="btn btn-ghost btn-xs" onclick="printBill('${s.id}')">🖨️</button></td>
+          </tr>`).join('')||'<tr><td colspan="9" style="text-align:center;padding:1.5rem;color:var(--mute2)">No closed bills</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+  for(const s of active){
+    const bill=await api(`/api/bill/${s.id}`);
+    const el=document.getElementById(`bill-preview-${s.id}`);
+    if(el){
+      const gross=bill.gross||0;
+      el.innerHTML=bill.items.map(i=>`<div class="bill-row"><span>${i.emoji} ${i.item_name} ×${i.qty}</span><span style="font-family:var(--ff-m)">Rs.${i.price*i.qty}</span></div>`).join('')+
+        `<div class="bill-total"><span>Total</span><span>Rs.${gross}</span></div>`;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   PAYMENT — Fix #2: admin can add discount then save/finalize
+═══════════════════════════════════════════════════════ */
+async function openPayment(sid){
+  payTargetSid=sid;
+  const bill=await api(`/api/bill/${sid}`);
+  const sess=bill.session;
+  const gross=bill.gross||0;
+  let preview=`<div style="font-weight:700;margin-bottom:8px;font-size:15px">${sess.customer_name} <span style="font-size:12px;color:var(--mute2)">📞${sess.mobile}</span></div>`;
+  preview+=`<div style="font-size:12px;color:var(--mute2);margin-bottom:10px">Table ${sess.table_num} · ${sess.guests} guests · ${ago(sess.created_at)}</div>`;
+  // Check disputes
+  const disputes=bill.items.filter(i=>i.dispute);
+  if(disputes.length) preview+=`<div style="background:rgba(184,74,90,.1);border:1px solid rgba(184,74,90,.3);border-radius:8px;padding:8px;margin-bottom:8px;font-size:12px;color:var(--rose)">⚠️ ${disputes.length} item(s) disputed by customer: ${disputes.map(i=>i.item_name).join(', ')}</div>`;
+  preview+=bill.items.map(i=>{
+    const mi=menuItems.find(x=>x.id===i.item_id);
+    const iOfrs=mi?(mi.offer_ids||[]).map(oid=>offers.find(x=>x.id===oid&&x.active)).filter(Boolean):[];
+    const iDets=getItemOfferDetails(i,iOfrs);
+    const iDisc=iDets.reduce((s,d)=>s+d.discount,0);
+    const lineAmt=i.price*i.qty;
+    const netLine=lineAmt-iDisc;
+    let row=`<div class="bill-row ${i.dispute?'dispute-item':''}"><span>${i.emoji} ${i.item_name} ×${i.qty}${i.dispute?' ⚠️':''}</span><span style="font-family:var(--ff-m)">${iDisc>0?`<span style="text-decoration:line-through;color:var(--mute);font-size:11px">Rs.${lineAmt}</span> <strong style="color:var(--sage)">Rs.${netLine}</strong>`:`Rs.${lineAmt}`}</span></div>`;
+    for(const d of iDets) row+=`<div style="font-size:11px;color:var(--sage);padding:1px 0 3px 12px">🏷 ${d.label} -Rs.${d.discount}</div>`;
+    return row;
+  }).join('');
+  const prevDR=calcBillDiscount(gross,'pct',0,bill.items);
+  const netAfterItemOffers=gross-prevDR.itemDiscount;
+  preview+=`<hr style="border:none;border-top:1px solid var(--line);margin:6px 0">`;
+  preview+=`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mute2);margin-bottom:3px"><span>Subtotal</span><span>Rs.${gross}</span></div>`;
+  if(prevDR.itemDiscount>0) preview+=`<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sage);margin-bottom:2px"><span>🏷 Item Offers</span><span>-Rs.${prevDR.itemDiscount}</span></div>`;
+  if(prevDR.billDiscount>0) preview+=`<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ember);margin-bottom:2px"><span>🏷 ${prevDR.billLabel}</span><span>-Rs.${prevDR.billDiscount}</span></div>`;
+  preview+=`<div class="bill-total"><span>Gross</span><span>Rs.${gross}</span></div>`;
+  if(sess.loyalty_discount) preview+=`<div style="font-size:12px;color:var(--gold);margin-top:4px">⭐ Loyalty: ${sess.loyalty_discount}% pre-applied</div>`;
+  document.getElementById('pay-bill-preview').innerHTML=`<div style="background:var(--ink3);border-radius:var(--r2);padding:12px;margin-bottom:.75rem;max-height:280px;overflow-y:auto">${preview}</div>`;
+  document.getElementById('disc-val').value=sess.admin_discount_val||sess.loyalty_discount||0;
+  document.getElementById('disc-type').value=sess.admin_discount_type||'pct';
+  document.getElementById('enable-split').checked=false;
+  document.getElementById('split-inputs').style.display='none';
+  selectedPayMode='Cash';
+  document.querySelectorAll('.pay-mode-btn').forEach(b=>{b.className='btn btn-ghost pay-mode-btn';if(b.dataset.mode==='Cash')b.className='btn btn-gold pay-mode-btn';});
+  updatePayCalc();
+  showOv('pay-ov');
+}
+function selectPayMode(btn){
+  selectedPayMode=btn.dataset.mode;
+  document.querySelectorAll('.pay-mode-btn').forEach(b=>b.className='btn btn-ghost pay-mode-btn');
+  btn.className='btn btn-gold pay-mode-btn';
+}
+function toggleSplit(){
+  document.getElementById('split-inputs').style.display=document.getElementById('enable-split').checked?'block':'none';
+  updatePayCalc();
+}
+async function updatePayCalc(){
+  if(!payTargetSid) return;
+  const bill=await api(`/api/bill/${payTargetSid}`);
+  const gross=bill.gross||0;
+  const type=v('disc-type'),val=+v('disc-val')||0;
+  const dr=calcBillDiscount(gross,type,val,bill.items);
+  const {discount}=dr;
+  const net=Math.max(0,gross-discount);
+  let splitInfo='';
+  if(document.getElementById('enable-split').checked){
+    const cash=+v('split-cash')||0,upi=+v('split-upi')||0,card=+v('split-card')||0;
+    const st=cash+upi+card;
+    splitInfo=`<div style="margin-top:8px;color:${Math.abs(st-net)<=1?'var(--sage)':'var(--rose)'}">Split: Rs.${st} ${Math.abs(st-net)<=1?'✓ Balanced':'≠ Rs.'+net}</div>`;
+  }
+  document.getElementById('pay-calc').innerHTML=`
+    <div style="margin-bottom:5px;color:var(--mute2)">Gross: <span style="color:var(--cream)">Rs.${gross}</span></div>
+    ${dr.itemDiscount>0?`<div style="margin-bottom:3px;color:var(--mute2)">Item Offers: <span style="color:var(--sage)">−Rs.${dr.itemDiscount}</span></div>`:''}
+    ${dr.billDiscount>0?`<div style="margin-bottom:3px;color:var(--mute2)">${dr.billLabel}: <span style="color:var(--ember)">−Rs.${dr.billDiscount}</span></div>`:''}
+    ${dr.manualUsed?`<div style="margin-bottom:3px;color:var(--mute2)">Manual Disc: <span style="color:var(--sage)">−Rs.${dr.discount}</span></div>`:''}
+    ${dr.discount>0?`<div style="margin-bottom:5px;color:var(--mute2);font-size:12px">Total Discount: <span style="color:var(--sage);font-weight:700">−Rs.${dr.discount}</span></div>`:''}
+    <div style="color:var(--gold);font-weight:700;font-size:16px">Net Payable: Rs.${net}</div>${splitInfo}`;
+}
+let currentViewSid=null;
+
+async function approveBillForCustomer(){
+  if(!payTargetSid) return;
+  const bill=await api(`/api/bill/${payTargetSid}`);
+  const gross=bill.gross||0;
+  const type=v('disc-type'),val=+v('disc-val')||0;
+  const {discount,label}=calcBillDiscount(gross,type,val,bill.items);
+  const net=Math.max(0,gross-discount);
+  await api(`/api/sessions/${payTargetSid}/approve_bill`,'POST',{
+    type,val,gross,discount,net,discount_info:discount?`${label} (−Rs.${discount})`:''
+  });
+  toast('Bill approved — customer can now see final bill 💳','ok');
+}
+
+async function viewBill(sid){
+  currentViewSid=sid;
+  const bill=await api(`/api/bill/${sid}`);
+  const sess=bill.session, items=bill.items, info=bill.info;
+  const gross=bill.gross||0;
+  const vdr=calcBillDiscount(gross,sess.admin_discount_type||'pct',sess.admin_discount_val||0,items);
+  const {discount}=vdr;
+  const net=Math.max(0,gross-discount);
+  const finalNet=sess.status==='closed'?(sess.net_amount||net):net;
+  let html=`<div style="font-family:var(--ff-m);font-size:12px">`;
+  html+=`<div style="text-align:center;margin-bottom:8px"><strong style="font-size:15px">${info?.name||'Restaurant'}</strong></div>`;
+  html+=`<div style="text-align:center;font-size:11px;color:var(--mute2);margin-bottom:12px">${info?.address||''}</div>`;
+  html+=`<div style="background:var(--ink3);border-radius:8px;padding:10px;margin-bottom:10px">`;
+  html+=`<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-weight:700">${sess.customer_name}</span><span>T${sess.table_num}</span></div>`;
+  html+=`<div style="font-size:10px;color:var(--mute2)">${sess.id} · ${new Date().toLocaleString('en-IN')}</div></div>`;
+  // Items with offers
+  html+=`<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="border-bottom:1px solid var(--line);padding:4px 0"><th style="text-align:left;padding:4px 2px">Item</th><th style="text-align:center;padding:4px 2px">Qty</th><th style="text-align:right;padding:4px 2px">Rate</th><th style="text-align:right;padding:4px 2px">Amt</th></tr></thead><tbody>`;
+  for(const i of items){
+    const mi=menuItems.find(x=>x.id===i.item_id);
+    const itemOfferObjs=mi?(mi.offer_ids||[]).map(oid=>offers.find(x=>x.id===oid&&x.active)).filter(Boolean):[];
+    const iDetails=getItemOfferDetails(i,itemOfferObjs);
+    let billQty=i.qty, actualQty=i.qty;
+    for(const d of iDetails){ if(d.offer&&d.offer.offer_type==='bogo'){ billQty=d.billedQty; actualQty=d.actualQty; } }
+    const grossLineV=i.price*i.qty;
+    const iDiscV=iDetails.reduce((s,d)=>s+d.discount,0);
+    const netLineV=grossLineV-iDiscV;
+    const amtCellV=iDiscV>0?`<span style="text-decoration:line-through;font-size:10px;color:var(--mute)">Rs.${grossLineV}</span> <strong style="color:var(--sage)">Rs.${netLineV}</strong>`:`<strong>Rs.${grossLineV}</strong>`;
+    html+=`<tr><td style="padding:5px 2px;font-weight:600">${i.emoji} ${i.item_name}</td><td style="text-align:center;padding:5px 2px">${billQty}${actualQty!==billQty?`<span style="font-size:9px;color:var(--sage)">(+${actualQty-billQty} free)</span>`:''}</td><td style="text-align:right;padding:5px 2px">Rs.${i.price}</td><td style="text-align:right;padding:5px 2px">${amtCellV}</td></tr>`;
+    for(const d of iDetails){
+      html+=`<tr><td colspan="3" style="font-size:10px;color:var(--ember);padding:2px 6px">🏷 ${d.label}</td><td style="text-align:right;font-size:10px;color:var(--sage);padding:2px 2px">-Rs.${d.discount}</td></tr>`;
+    }
+  }
+  html+=`</tbody></table>`;
+  html+=`<div style="border-top:1px dashed var(--line);margin:8px 0;padding-top:8px">`;
+  html+=`<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="font-weight:700">Subtotal</span><span style="font-weight:700">Rs.${gross}</span></div>`;
+  if(vdr.itemDiscount>0) html+=`<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sage);margin-bottom:3px"><span>🏷 Item Offers</span><span>-Rs.${vdr.itemDiscount}</span></div>`;
+  if(vdr.billDiscount>0) html+=`<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ember);margin-bottom:3px"><span>🏷 ${vdr.billLabel}</span><span>-Rs.${vdr.billDiscount}</span></div>`;
+  if(vdr.manualUsed&&vdr.discount>0) html+=`<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sage);margin-bottom:3px"><span>Discount (${vdr.label})</span><span>-Rs.${vdr.discount}</span></div>`;
+  html+=`<div style="display:flex;justify-content:space-between;font-size:18px;font-weight:900;color:var(--gold);margin-top:8px;padding-top:8px;border-top:2px solid var(--gold)"><span>TOTAL</span><span>Rs.${finalNet}</span></div>`;
+  if(sess.pay_mode) html+=`<div style="font-size:11px;color:var(--mute2);margin-top:6px">Paid via ${sess.pay_mode}</div>`;
+  html+=`</div></div>`;
+  document.getElementById('bill-view-content').innerHTML=html;
+  showOv('bill-view-ov');
+}
+
+async function processPayment(){
+  const bill=await api(`/api/bill/${payTargetSid}`);
+  const gross=bill.gross||0;
+  const type=v('disc-type'),val=+v('disc-val')||0;
+  const {discount,label}=calcBillDiscount(gross,type,val,bill.items);
+  const net=Math.max(0,gross-discount);
+  const isSplit=document.getElementById('enable-split').checked;
+  let payMode=selectedPayMode, paySplit={};
+  if(isSplit){
+    paySplit={Cash:+v('split-cash'),UPI:+v('split-upi'),Card:+v('split-card')};
+    const st=Object.values(paySplit).reduce((a,b)=>a+b,0);
+    if(Math.abs(st-net)>1){toast(`Split Rs.${st} doesn't match net Rs.${net}`,'err');return;}
+    payMode='Split';
+  }
+  await api(`/api/sessions/${payTargetSid}/set_discount`,'POST',{type,val});
+  await api(`/api/sessions/${payTargetSid}/close`,'POST',{
+    net_amount:net,gross_amount:gross,pay_mode:payMode,pay_split:paySplit,
+    discount_info:discount?`${label} (−Rs.${discount})`:null
+  });
+  await loadCache(); closeOv('pay-ov'); renderPanel(activeTab);
+  toast(`Payment Rs.${net} via ${payMode} ✓`,'ok');
+}
+
+/* ═══════════════════════════════════════════════════════
+   OFFERS — Fix #6: rich offer types in form
+═══════════════════════════════════════════════════════ */
+async function renderOffers(p){
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">Offers & Promotions</div><button class="btn btn-gold btn-sm" onclick="openOfferModal()">+ New Offer</button></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
+    ${offers.map(o=>`
+    <div class="card" style="${o.active?'border-color:rgba(200,90,42,.35)':''}">
+      <div class="card-hd">
+        <div><div style="font-weight:700">${o.name}</div><div style="font-size:11px;color:var(--mute2)">${o.description}</div></div>
+        <span class="badge ${o.active?'b-offer':'b-closed'}">${o.active?'Active':'Off'}</span>
+      </div>
+      <div class="card-body">
+        <div style="font-size:13px;margin-bottom:6px;color:var(--pale)">${offerTypeLabel(o)}</div>
+        ${o.min_bill?`<div style="font-size:11px;color:var(--mute2)">Min bill: Rs.${o.min_bill}</div>`:''}
+        <div style="display:flex;gap:6px;margin-top:10px">
+          <button class="btn btn-ghost btn-xs" onclick="toggleOffer('${o.id}')">${o.active?'Deactivate':'Activate'}</button>
+          <button class="btn btn-ghost btn-xs" onclick="openEditOffer('${o.id}')">✏️</button>
+          <button class="btn btn-danger btn-xs" onclick="deleteOffer('${o.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>`).join('')||'<div style="color:var(--mute2);padding:1rem">No offers yet. Click + to create one.</div>'}
+  </div>`;
+}
+
+function openOfferModal(existing){
+  document.getElementById('crud-title').textContent=(existing?'Edit':'New')+' Offer';
+  const ot=existing?.offer_type||'bill_pct';
+  document.getElementById('crud-form').innerHTML=`
+    <div class="frow">
+      <div class="fgroup"><label class="flabel">Offer Name *</label><input class="finput" id="of-name" value="${existing?.name||''}" placeholder="e.g. Weekend Special"></div>
+      <div class="fgroup"><label class="flabel">Offer Type *</label>
+        <select class="fselect" id="of-type" onchange="updateOfferFields()">
+          <option value="bill_pct" ${ot==='bill_pct'?'selected':''}>Bill % off</option>
+          <option value="bill_flat" ${ot==='bill_flat'?'selected':''}>Bill Rs. off</option>
+          <option value="item_pct" ${ot==='item_pct'?'selected':''}>Item % off</option>
+          <option value="item_flat" ${ot==='item_flat'?'selected':''}>Item Rs. off</option>
+          <option value="item_qty_pct" ${ot==='item_qty_pct'?'selected':''}>Buy X qty → % off</option>
+          <option value="item_qty_flat" ${ot==='item_qty_flat'?'selected':''}>Buy X qty → Rs. off</option>
+          <option value="bogo" ${ot==='bogo'?'selected':''}>Buy X Get Y Free (BOGO)</option>
+          <option value="buy_x_get_y" ${ot==='buy_x_get_y'?'selected':''}>Buy This Get That Free</option>
+        </select>
+      </div>
+    </div>
+    <div id="offer-fields-dynamic"></div>
+    <div class="fgroup"><label class="flabel">Description</label><input class="finput" id="of-desc" value="${existing?.description||''}" placeholder="Short description shown to customers"></div>
+    <div style="display:flex;gap:8px;margin-top:1rem">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeOv('crud-ov')">Cancel</button>
+      <button class="btn btn-gold" style="flex:2" onclick="saveOffer('${existing?.id||''}')">Save Offer</button>
+    </div>`;
+  // Store existing for field population
+  window._editingOffer=existing;
+  updateOfferFields();
+  showOv('crud-ov');
+}
+
+function updateOfferFields(){
+  const ot=document.getElementById('of-type')?.value;
+  const ex=window._editingOffer;
+  const isBillType=ot==='bill_pct'||ot==='bill_flat';
+  const isItemType=ot==='item_pct'||ot==='item_flat';
+  const isQtyType=ot==='item_qty_pct'||ot==='item_qty_flat';
+  const isBogo=ot==='bogo';
+  const isXY=ot==='buy_x_get_y';
+  let html='';
+  if(isBillType||isItemType){
+    html+=`<div class="frow">
+      <div class="fgroup"><label class="flabel">Value (${ot.includes('pct')?'%':'Rs.'})</label><input class="finput" id="of-val" type="number" min="0" value="${ex?.value||''}"></div>
+      ${isBillType?`<div class="fgroup"><label class="flabel">Min Bill (Rs.)</label><input class="finput" id="of-min" type="number" value="${ex?.min_bill||0}"></div>`:''}
+    </div>`;
+  }
+  if(isQtyType){
+    html+=`<div class="frow">
+      <div class="fgroup"><label class="flabel">Buy Qty (min)</label><input class="finput" id="of-buy-qty" type="number" min="1" value="${ex?.buy_qty||2}"></div>
+      <div class="fgroup"><label class="flabel">Value (${ot==='item_qty_pct'?'%':'Rs.'}) off</label><input class="finput" id="of-val" type="number" value="${ex?.value||''}"></div>
+    </div>`;
+  }
+  if(isBogo){
+    html+=`<div class="frow">
+      <div class="fgroup"><label class="flabel">Buy Qty</label><input class="finput" id="of-buy-qty" type="number" min="1" value="${ex?.buy_qty||1}"></div>
+      <div class="fgroup"><label class="flabel">Get Qty Free</label><input class="finput" id="of-get-qty" type="number" min="1" value="${ex?.get_qty||1}"></div>
+    </div>`;
+  }
+  if(isXY){
+    html+=`<div class="frow">
+      <div class="fgroup"><label class="flabel">Buy Qty</label><input class="finput" id="of-buy-qty" type="number" min="1" value="${ex?.buy_qty||1}"></div>
+      <div class="fgroup"><label class="flabel">Get Qty Free (of another item)</label><input class="finput" id="of-get-qty" type="number" min="1" value="${ex?.get_qty||1}"></div>
+    </div>
+    <div class="fgroup"><label class="flabel">Free Item (tag offer to that item)</label><div style="font-size:12px;color:var(--mute2)">Tag this offer to both the trigger item and the free item in the Menu → Item editor.</div></div>`;
+  }
+  document.getElementById('offer-fields-dynamic').innerHTML=html;
+}
+
+async function openEditOffer(id){ const o=offers.find(x=>x.id===id); openOfferModal(o); }
+async function saveOffer(id){
+  const name=v('of-name'), ot=v('of-type');
+  if(!name||!ot){toast('Fill name and type','err');return;}
+  const d={
+    name, offer_type:ot,
+    value:+(v('of-val')||0),
+    min_bill:+(v('of-min')||0),
+    buy_qty:+(v('of-buy-qty')||0),
+    get_qty:+(v('of-get-qty')||0),
+    get_item_id:v('of-get-item')||null,
+    description:v('of-desc'), active:true
+  };
+  if(id) await api(`/api/offers/${id}`,'PUT',d);
+  else await api('/api/offers','POST',d);
+  await loadCache(); closeOv('crud-ov'); renderPanel('offers'); toast('Saved','ok');
+}
+async function toggleOffer(id){ await api(`/api/offers/${id}/toggle`,'POST'); await loadCache(); renderPanel('offers'); }
+async function deleteOffer(id){ if(!confirm('Delete offer?')) return; await api(`/api/offers/${id}`,'DELETE'); await loadCache(); renderPanel('offers'); }
+
+/* ═══════════════════════════════════════════════════════
+   ANALYTICS
+═══════════════════════════════════════════════════════ */
+async function renderAnalytics(p){
+  const data=await api('/api/analytics');
+  const s=data.summary;
+  const maxItem=data.top_items[0]?.total_qty||1;
+  const maxCat=data.cat_rev[0]?.rev||1;
+  const maxDay=Math.max(...data.daily.map(d=>d.revenue),1);
+  const maxHour=Math.max(...Object.values(data.hourly),1);
+  const payModeTotal=Object.values(data.pay_modes).reduce((a,b)=>a+b,0)||1;
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">Analytics</div></div>
+  <div class="sgrid">
+    <div class="scard" style="--sc-color:var(--gold)"><div class="sc-val" style="font-size:20px">Rs.${s.total_revenue.toLocaleString()}</div><div class="sc-label">Total Revenue</div></div>
+    <div class="scard" style="--sc-color:var(--ember)"><div class="sc-val" style="font-size:20px">Rs.${s.today_revenue.toLocaleString()}</div><div class="sc-label">Today Revenue</div></div>
+    <div class="scard" style="--sc-color:var(--sage)"><div class="sc-val">${s.total_sessions}</div><div class="sc-label">Sessions</div></div>
+    <div class="scard" style="--sc-color:var(--sky)"><div class="sc-val">Rs.${s.avg_bill}</div><div class="sc-label">Avg Bill</div></div>
+    <div class="scard" style="--sc-color:var(--amber)"><div class="sc-val">${s.total_customers}</div><div class="sc-label">Customers</div></div>
+    <div class="scard" style="--sc-color:var(--rose)"><div class="sc-val">${s.repeat_customers}</div><div class="sc-label">Repeat</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem">
+    <div class="card"><div class="card-hd"><div class="card-title">🏆 Top Items</div></div><div class="card-body">${data.top_items.map(it=>`<div class="chart-bar-h"><div class="cbh-label">${it.item_name}</div><div class="cbh-track"><div class="cbh-fill" style="width:${Math.round(it.total_qty/maxItem*100)}%;background:var(--gold)"></div></div><div class="cbh-val">${it.total_qty}</div></div>`).join('')||'<div style="color:var(--mute2)">No data</div>'}</div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">📁 Category Revenue</div></div><div class="card-body">${data.cat_rev.map(c=>`<div class="chart-bar-h"><div class="cbh-label">${c.dept}</div><div class="cbh-track"><div class="cbh-fill" style="width:${Math.round(c.rev/maxCat*100)}%;background:var(--ember)"></div></div><div class="cbh-val">Rs.${c.rev}</div></div>`).join('')||'<div style="color:var(--mute2)">No data</div>'}</div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">📅 Daily Revenue</div></div><div class="card-body">${data.daily.map(d=>`<div class="chart-bar-h"><div class="cbh-label" style="width:60px">${d.date.slice(5)}</div><div class="cbh-track"><div class="cbh-fill" style="width:${Math.round(d.revenue/maxDay*100)}%;background:var(--sage)"></div></div><div class="cbh-val">Rs.${d.revenue}</div></div>`).join('')}</div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">💳 Payment Modes</div></div><div class="card-body">${Object.entries(data.pay_modes).map(([mode,rev])=>`<div class="chart-bar-h"><div class="cbh-label">${mode}</div><div class="cbh-track"><div class="cbh-fill" style="width:${Math.round(rev/payModeTotal*100)}%;background:var(--sky)"></div></div><div class="cbh-val">Rs.${rev}</div></div>`).join('')||'<div style="color:var(--mute2)">No data</div>'}</div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">⏰ Hourly Footfall</div></div><div class="card-body">${Object.entries(data.hourly).sort((a,b)=>+a[0]-+b[0]).map(([h,c])=>`<div class="chart-bar-h"><div class="cbh-label">${h}:00</div><div class="cbh-track"><div class="cbh-fill" style="width:${Math.round(c/maxHour*100)}%;background:var(--amber)"></div></div><div class="cbh-val">${c}</div></div>`).join('')||'<div style="color:var(--mute2)">No data</div>'}</div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">🗺️ Table Utilization</div></div><div class="card-body">${data.table_util.map(t=>`<div class="chart-bar-h"><div class="cbh-label">Table ${t.table_num}</div><div class="cbh-track"><div class="cbh-fill" style="width:${Math.round(t.sessions/(data.table_util[0]?.sessions||1)*100)}%;background:var(--rose)"></div></div><div class="cbh-val">${t.sessions}</div></div>`).join('')||'<div style="color:var(--mute2)">No data</div>'}</div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">⭐ Top Customers</div></div><div class="card-body-bare" style="overflow-x:auto"><table class="dtable"><thead><tr><th>Customer</th><th>Visits</th><th>Spent</th></tr></thead><tbody>${data.top_customers.map(c=>`<tr ${c.visits>1?'class="repeat-row"':''}><td style="font-weight:600">${c.name} ${c.visits>1?'<span class="badge b-vip">VIP</span>':''}</td><td>${c.visits}</td><td style="color:var(--gold)">Rs.${c.total_spent||0}</td></tr>`).join('')||'<tr><td colspan="3" style="text-align:center;padding:1rem;color:var(--mute2)">No data</td></tr>'}</tbody></table></div></div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SETTINGS
+═══════════════════════════════════════════════════════ */
+async function renderSettings(p){
+  const info=await api('/api/info');
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">Settings</div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:1rem">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">🏪 Restaurant Info</div></div>
+      <div class="card-body">
+        <div class="frow">
+          <div class="fgroup"><label class="flabel">Name</label><input class="finput" id="s-name" value="${info.name||''}"></div>
+          <div class="fgroup"><label class="flabel">Tagline</label><input class="finput" id="s-tagline" value="${info.tagline||''}"></div>
+        </div>
+        <div class="fgroup"><label class="flabel">Address</label><textarea class="ftextarea" id="s-addr" style="min-height:55px">${info.address||''}</textarea></div>
+        <div class="frow">
+          <div class="fgroup"><label class="flabel">Phone</label><input class="finput" id="s-phone" value="${info.phone||''}"></div>
+          <div class="fgroup"><label class="flabel">FSSAI</label><input class="finput" id="s-fssai" value="${info.fssai||''}"></div>
+          <div class="fgroup"><label class="flabel">GST</label><input class="finput" id="s-gst" value="${info.gst||''}"></div>
+        </div>
+        <div class="fgroup"><label class="flabel">Print Header</label><textarea class="ftextarea" id="s-header" style="min-height:55px">${info.print_header||''}</textarea></div>
+        <div class="fgroup"><label class="flabel">Print Footer</label><textarea class="ftextarea" id="s-footer" style="min-height:55px">${info.print_footer||''}</textarea></div>
+        <button class="btn btn-gold btn-full" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">⚠️ Danger Zone</div></div>
+      <div class="card-body">
+        <div style="margin-bottom:1rem">
+          <div style="font-weight:600;margin-bottom:4px">Clear Operational Data</div>
+          <div style="font-size:12px;color:var(--mute2);margin-bottom:8px">Clears sessions, orders. Menu preserved.</div>
+          <button class="btn btn-danger btn-sm" onclick="clearOpData()">🗑️ Clear Sessions & Orders</button>
+        </div>
+        <hr class="div">
+        <div>
+          <div style="font-weight:600;margin-bottom:4px">Full Factory Reset</div>
+          <div style="font-size:12px;color:var(--mute2);margin-bottom:8px">Deletes everything including menu and staff.</div>
+          <button class="btn btn-danger btn-sm" onclick="fullReset()">⚠️ Full Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+async function saveSettings(){
+  await api('/api/info','POST',{name:v('s-name'),address:v('s-addr'),phone:v('s-phone'),fssai:v('s-fssai'),gst:v('s-gst'),tagline:v('s-tagline'),print_header:v('s-header'),print_footer:v('s-footer')});
+  document.getElementById('app-logo').textContent=v('s-name')||'SAVEUR';
+  toast('Settings saved','ok');
+}
+async function clearOpData(){ if(!confirm('Clear all sessions and orders?')) return; await api('/api/reset','POST'); renderPanel(activeTab); toast('Cleared','ok'); }
+async function fullReset(){ if(!confirm('FULL RESET? This cannot be undone!')) return; await api('/api/full_reset','POST'); logout(); toast('Reset complete','ok'); }
+
+/* ═══════════════════════════════════════════════════════
+   CUSTOMER MENU — Fix #9: debounced search (no focus loss)
+═══════════════════════════════════════════════════════ */
+async function renderCustMenu(p){
+  let items=menuItems;
+  const f=custMenuFilter;
+  if(f.dept) items=items.filter(i=>i.department_id===f.dept);
+  else if(f.section) items=items.filter(i=>i.section_id===f.section);
+  else if(f.div) items=items.filter(i=>i.div_id===f.div);
+  if(f.search) items=items.filter(i=>i.name.toLowerCase().includes(f.search.toLowerCase())||i.description.toLowerCase().includes(f.search.toLowerCase()));
+  if(f.minPrice) items=items.filter(i=>i.price>=+f.minPrice);
+  if(f.maxPrice) items=items.filter(i=>i.price<=+f.maxPrice);
+  if(f.tag) items=items.filter(i=>(i.tags||[]).some(t=>t.toLowerCase().includes(f.tag.toLowerCase())));
+
+  const billOffers=offers.filter(o=>o.active&&(o.offer_type==='bill_pct'||o.offer_type==='bill_flat'));
+  const allTags=[...new Set(menuItems.flatMap(i=>i.tags||[]))];
+  const availItems=items.filter(i=>i.available);
+
+  // Fix #9: Render the static structure first, attach listeners, preserve focus
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">Menu</div><div class="live-pill">LIVE</div></div>
+  ${billOffers.length?`<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:.75rem;scrollbar-width:none">
+    ${billOffers.map(o=>`<div class="offer-banner" style="flex-shrink:0;min-width:220px"><div style="font-size:20px">🏷️</div><div><div style="font-size:13px;font-weight:600;color:#e8804a">${o.name}</div><div style="font-size:11px;color:var(--mute2)">${o.description}${o.min_bill?` · Min Rs.${o.min_bill}`:''}</div></div></div>`).join('')}
+  </div>`:''}
+  <div class="card" style="margin-bottom:1rem">
+    <div class="card-body" style="padding:.75rem">
+      <div class="filter-bar">
+        <input class="search-input" style="flex:1;min-width:160px" id="cust-search" placeholder="🔍 Search items..." value="${f.search}">
+        <input class="search-input" style="width:90px" id="cust-min" placeholder="Min Rs." value="${f.minPrice}">
+        <input class="search-input" style="width:90px" id="cust-max" placeholder="Max Rs." value="${f.maxPrice}">
+        <button class="btn btn-ghost btn-sm" onclick="clearCustFilter()">Clear</button>
+      </div>
+      <div class="cat-pills" style="margin-bottom:0">
+        <button class="cpill ${!f.dept&&!f.section&&!f.div?'on':''}" onclick="setCustCat(null,null,null)">All</button>
+        ${menuTree.divisions.map(d=>`<button class="cpill ${f.div===d.id&&!f.section&&!f.dept?'on':''}" onclick="setCustCat(null,null,'${d.id}')">${d.name}</button>`).join('')}
+        ${menuTree.sections.map(s=>`<button class="cpill ${f.section===s.id&&!f.dept?'on':''}" onclick="setCustCat(null,'${s.id}',null)">${s.name}</button>`).join('')}
+        ${menuTree.departments.map(d=>`<button class="cpill ${f.dept===d.id?'on':''}" onclick="setCustCat('${d.id}',null,null)">${d.name}</button>`).join('')}
+      </div>
+      <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">
+        ${allTags.map(t=>`<span class="chip ${f.tag===t?'on':''}" onclick="toggleCustTag('${t}')">${t}</span>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div style="margin-bottom:.75rem;font-size:12px;color:var(--mute2)">${availItems.length} items</div>
+  <div class="mgrid" id="menu-grid">
+      ${availItems.map(item=>{
+      const itemOfferObjs=(item.offer_ids||[]).map(oid=>offers.find(x=>x.id===oid&&x.active)).filter(Boolean);
+      const cartQty=cart[item.id]||0;
+      // Compute offer hints for this item
+      let offerHints=[];
+      for(const o of itemOfferObjs){
+        if(o.offer_type==='bogo'){
+          const nextSet=(o.buy_qty+o.get_qty);
+          const remaining=nextSet-(cartQty%nextSet);
+          if(remaining<nextSet) offerHints.push(`Add ${remaining} more → get ${o.get_qty} FREE!`);
+          else offerHints.push(`Buy ${o.buy_qty} get ${o.get_qty} FREE!`);
+        } else if(o.offer_type==='item_qty_flat'||o.offer_type==='item_qty_pct'){
+          if(cartQty<o.buy_qty) offerHints.push(`Add ${o.buy_qty-cartQty} more → ${o.offer_type==='item_qty_pct'?o.value+'% off':'Rs.'+o.value+' off'}!`);
+          else offerHints.push(`${o.offer_type==='item_qty_pct'?o.value+'% off':'Rs.'+o.value+' off'} applied!`);
+        } else if(o.offer_type==='item_flat') offerHints.push(`Rs.${o.value} off per qty!`);
+        else if(o.offer_type==='item_pct') offerHints.push(`${o.value}% off!`);
+      }
+      return `
+    <div class="mcard">
+      ${item.is_combo?`<div class="mcard-offer-strip">⭐ COMBO</div>`:''}
+      ${item.liked?`<div class="offer-tag">👨‍🍳 Chef's Pick</div>`:''}
+      ${itemOfferObjs.length&&!item.liked?`<div class="offer-tag">🏷️ Offer</div>`:''}
+      <div class="mcard-img" onclick="openItemDetail('${item.id}')" style="cursor:pointer">${item.emoji}</div>
+      <div class="mcard-body">
+        <div class="mcard-name" onclick="openItemDetail('${item.id}')">${item.name}</div>
+        <div class="mcard-desc">${item.description}</div>
+        <div class="chips">${(item.tags||[]).map(t=>`<span class="chip">${t}</span>`).join('')}</div>
+        <div style="display:flex;align-items:center;gap:5px;margin-top:6px">
+          <span class="mcard-price">Rs.${item.price}</span>
+          ${item.orig_price?`<span class="mcard-price-orig">Rs.${item.orig_price}</span>`:''}
+        </div>
+        ${item.avg_rating?`<div style="display:flex;align-items:center;gap:5px;margin-top:4px"><span class="stars">${'★'.repeat(Math.round(item.avg_rating||0))}</span><span style="font-size:11px;color:var(--mute2)">${item.avg_rating} (${item.review_count})</span></div>`:''}
+        ${offerHints.length?`<div style="margin-top:6px">${offerHints.map(h=>`<div style="font-size:10px;font-weight:700;color:var(--ember);background:rgba(200,90,42,.08);border-radius:4px;padding:2px 6px;margin-top:2px">🏷 ${h}</div>`).join('')}</div>`:''}
+      </div>
+      <div style="padding:0 12px 12px">
+        <div class="qty-ctrl">
+          <button class="qbtn" onclick="changeQty('${item.id}',-1)">−</button>
+          <span class="qval" id="qv_${item.id}">${cartQty}</span>
+          <button class="qbtn" onclick="changeQty('${item.id}',1)">+</button>
+          ${cartQty>0?`<span style="font-size:11px;color:var(--gold)">in cart</span>`:''}
+        </div>
+      </div>
+    </div>`;}).join('')}
+  </div>`;
+
+  // Fix #9: Attach debounced listeners AFTER rendering, no re-render on focus
+  attachMenuFilterListeners();
+}
+
+function attachMenuFilterListeners(){
+  const searchEl=document.getElementById('cust-search');
+  const minEl=document.getElementById('cust-min');
+  const maxEl=document.getElementById('cust-max');
+  function debounce(fn, delay=300){
+    return function(...args){
+      clearTimeout(filterDebounceTimer);
+      filterDebounceTimer=setTimeout(()=>fn(...args),delay);
+    };
+  }
+  if(searchEl){
+    searchEl.oninput=debounce(function(){
+      custMenuFilter.search=this.value;
+      // Only re-render item grid, not the whole panel (preserves focus)
+      refilterMenuGrid();
+    }.bind(searchEl));
+  }
+  if(minEl){
+    minEl.oninput=debounce(function(){
+      custMenuFilter.minPrice=this.value;
+      refilterMenuGrid();
+    }.bind(minEl));
+  }
+  if(maxEl){
+    maxEl.oninput=debounce(function(){
+      custMenuFilter.maxPrice=this.value;
+      refilterMenuGrid();
+    }.bind(maxEl));
+  }
+}
+
+function refilterMenuGrid(){
+  const grid=document.getElementById('menu-grid'); if(!grid) return;
+  const f=custMenuFilter;
+  let items=menuItems.filter(i=>i.available);
+  if(f.dept) items=items.filter(i=>i.department_id===f.dept);
+  else if(f.section) items=items.filter(i=>i.section_id===f.section);
+  else if(f.div) items=items.filter(i=>i.div_id===f.div);
+  if(f.search) items=items.filter(i=>i.name.toLowerCase().includes(f.search.toLowerCase())||i.description.toLowerCase().includes(f.search.toLowerCase()));
+  if(f.minPrice) items=items.filter(i=>i.price>=+f.minPrice);
+  if(f.maxPrice) items=items.filter(i=>i.price<=+f.maxPrice);
+  if(f.tag) items=items.filter(i=>(i.tags||[]).some(t=>t.toLowerCase().includes(f.tag.toLowerCase())));
+  // Update count
+  const countEl=grid.previousElementSibling;
+  if(countEl&&countEl.textContent.includes('items')) countEl.textContent=`${items.length} items`;
+  grid.innerHTML=items.map(item=>{
+    const itemOfferObjs=(item.offer_ids||[]).map(oid=>offers.find(x=>x.id===oid&&x.active)).filter(Boolean);
+    const cartQty=cart[item.id]||0;
+    let offerHints=[];
+    for(const o of itemOfferObjs){
+      if(o.offer_type==='bogo'){
+        const nextSet=(o.buy_qty+o.get_qty);
+        const remaining=nextSet-(cartQty%nextSet);
+        if(remaining<nextSet) offerHints.push(`Add ${remaining} more → get ${o.get_qty} FREE!`);
+        else offerHints.push(`Buy ${o.buy_qty} get ${o.get_qty} FREE!`);
+      } else if(o.offer_type==='item_qty_flat'||o.offer_type==='item_qty_pct'){
+        if(cartQty<o.buy_qty) offerHints.push(`Add ${o.buy_qty-cartQty} more → ${o.offer_type==='item_qty_pct'?o.value+'% off':'Rs.'+o.value+' off'}!`);
+        else offerHints.push(`${o.offer_type==='item_qty_pct'?o.value+'% off':'Rs.'+o.value+' off'} applied!`);
+      } else if(o.offer_type==='item_flat') offerHints.push(`Rs.${o.value} off per qty!`);
+      else if(o.offer_type==='item_pct') offerHints.push(`${o.value}% off!`);
+    }
+    return `
+  <div class="mcard">
+    ${item.is_combo?`<div class="mcard-offer-strip">⭐ COMBO</div>`:''}
+    ${item.liked?`<div class="offer-tag">👨‍🍳 Chef's Pick</div>`:''}
+    ${itemOfferObjs.length&&!item.liked?`<div class="offer-tag">🏷️ Offer</div>`:''}
+    <div class="mcard-img" onclick="openItemDetail('${item.id}')" style="cursor:pointer">${item.emoji}</div>
+    <div class="mcard-body">
+      <div class="mcard-name" onclick="openItemDetail('${item.id}')">${item.name}</div>
+      <div class="mcard-desc">${item.description}</div>
+      <div class="chips">${(item.tags||[]).map(t=>`<span class="chip">${t}</span>`).join('')}</div>
+      <div style="display:flex;align-items:center;gap:5px;margin-top:6px"><span class="mcard-price">Rs.${item.price}</span>${item.orig_price?`<span class="mcard-price-orig">Rs.${item.orig_price}</span>`:''}</div>
+      ${offerHints.length?`<div style="margin-top:6px">${offerHints.map(h=>`<div style="font-size:10px;font-weight:700;color:var(--ember);background:rgba(200,90,42,.08);border-radius:4px;padding:2px 6px;margin-top:2px">🏷 ${h}</div>`).join('')}</div>`:''}
+    </div>
+    <div style="padding:0 12px 12px">
+      <div class="qty-ctrl">
+        <button class="qbtn" onclick="changeQty('${item.id}',-1)">−</button>
+        <span class="qval" id="qv_${item.id}">${cartQty}</span>
+        <button class="qbtn" onclick="changeQty('${item.id}',1)">+</button>
+        ${cartQty>0?`<span style="font-size:11px;color:var(--gold)">in cart</span>`:''}
+      </div>
+    </div>
+  </div>`;}).join('');
+}
+
+function clearCustFilter(){
+  custMenuFilter={cat:null,dept:null,section:null,div:null,search:'',minPrice:'',maxPrice:'',tag:''};
+  renderPanel('menu');
+}
+function setCustCat(dept,section,div){
+  custMenuFilter.dept=dept; custMenuFilter.section=section; custMenuFilter.div=div;
+  renderPanel('menu');
+}
+function toggleCustTag(tag){
+  custMenuFilter.tag=custMenuFilter.tag===tag?'':tag;
+  renderPanel('menu');
+}
+
+async function openItemDetail(itemId){
+  const item=menuItems.find(i=>i.id===itemId); if(!item) return;
+  const reviews=await api(`/api/menu/items/${itemId}/reviews`);
+  // Get item offers
+  const itemOffers=(item.offer_ids||[]).map(oid=>offers.find(x=>x.id===oid&&x.active)).filter(Boolean);
+  const comboDetails=item.is_combo&&item.combo_items?.length?
+    item.combo_items.map(cid=>{const ci=menuItems.find(x=>x.id===cid);return ci?`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(58,57,48,.25)"><span style="font-size:20px">${ci.emoji}</span><div><div style="font-size:13px;font-weight:500">${ci.name}</div><div style="font-size:11px;color:var(--mute2)">Rs.${ci.price}</div></div></div>`:''}).join(''):'';
+  const comboOrigTotal=item.is_combo?item.combo_items.reduce((s,cid)=>{const ci=menuItems.find(x=>x.id===cid);return s+(ci?ci.price:0);},0):0;
+  document.getElementById('item-detail-sheet').innerHTML=`
+    <div class="sheet-handle"></div>
+    <div style="font-size:60px;text-align:center;padding:.75rem 0">${item.emoji}</div>
+    <div style="font-family:var(--ff-d);font-size:26px;font-weight:700;margin-bottom:.25rem">${item.name}</div>
+    ${item.liked?`<div style="color:var(--amber);font-size:12px;margin-bottom:.5rem">👨‍🍳 Chef's Pick</div>`:''}
+    <div style="font-size:12px;color:var(--mute2);margin-bottom:.75rem">${item.dept_name||''} ${(item.tags||[]).map(t=>`· ${t}`).join('')}</div>
+    <div style="font-size:14px;color:var(--pale);line-height:1.6;margin-bottom:1rem">${item.description}</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem">
+      <span style="font-family:var(--ff-m);font-size:24px;font-weight:700;color:var(--gold)">Rs.${item.price}</span>
+      ${item.orig_price?`<span style="text-decoration:line-through;color:var(--mute);font-size:16px">Rs.${item.orig_price}</span><span class="badge b-offer">Save Rs.${item.orig_price-item.price}</span>`:''}
+    </div>
+    ${itemOffers.length?`<div style="background:rgba(200,90,42,.1);border:1px solid rgba(200,90,42,.25);border-radius:8px;padding:10px;margin-bottom:1rem">
+      <div style="font-weight:700;font-size:12px;color:var(--ember);margin-bottom:6px">🏷️ Offers on this item:</div>
+      ${itemOffers.map(o=>`<div style="font-size:12px;color:var(--pale);margin-bottom:3px">• <strong>${o.name}</strong>: ${offerTypeLabel(o)}</div>`).join('')}
+    </div>`:''}
+    ${item.is_combo&&comboDetails?`<div style="background:rgba(74,122,181,.08);border:1px solid rgba(74,122,181,.2);border-radius:10px;padding:12px;margin-bottom:1rem">
+      <div style="font-weight:700;font-size:13px;color:var(--sky);margin-bottom:8px">🎁 Combo Includes:</div>
+      ${comboDetails}
+      <div style="margin-top:8px;font-size:12px;color:var(--mute2)">Individual total: Rs.${comboOrigTotal} · Combo: Rs.${item.price} <span style="color:var(--sage)">(Save Rs.${comboOrigTotal-item.price})</span></div>
+    </div>`:''}
+    ${item.available&&currentRole==='customer'?`<div class="qty-ctrl" style="margin-bottom:1.25rem">
+      <button class="qbtn" style="width:36px;height:36px;font-size:20px" onclick="changeQty('${item.id}',-1);document.getElementById('detail-qv').textContent=cart['${item.id}']||0">−</button>
+      <span class="qval" id="detail-qv" style="font-size:18px">${cart[item.id]||0}</span>
+      <button class="qbtn" style="width:36px;height:36px;font-size:20px" onclick="changeQty('${item.id}',1);document.getElementById('detail-qv').textContent=cart['${item.id}']||0">+</button>
+      <span style="font-size:13px;color:var(--mute2);margin-left:8px">${cart[item.id]>0?`Rs.${item.price*cart[item.id]} in cart`:''}</span>
+    </div>`:''}
+    ${reviews.length?`<hr class="div"><div style="font-family:var(--ff-d);font-size:18px;font-weight:700;margin-bottom:.75rem">Reviews (${reviews.length})</div>${reviews.map(r=>`<div class="review-item"><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div style="font-weight:600;font-size:13px">${r.reviewer_name}</div><div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div><div style="font-size:10px;color:var(--mute)">${ago(r.created_at)}</div></div><div style="font-size:12px;color:var(--mute2)">${r.review_text}</div></div>`).join('')}`:''}
+    ${currentRole==='customer'&&currentSession?`<hr class="div"><div style="font-family:var(--ff-d);font-size:16px;font-weight:700;margin-bottom:.75rem">Leave a Review</div>
+    <div class="fgroup"><label class="flabel">Rating</label><div style="display:flex;gap:8px">${[1,2,3,4,5].map(n=>`<button onclick="setDetailStar(${n})" id="dstar_${n}" style="font-size:24px;background:none;border:none;cursor:pointer">☆</button>`).join('')}</div></div>
+    <div class="fgroup"><label class="flabel">Comment</label><textarea class="ftextarea" id="detail-review" placeholder="Share your experience…"></textarea></div>
+    <button class="btn btn-gold btn-full" onclick="submitDetailReview('${item.id}')">Submit</button>`:''}
+    <div style="margin-top:1rem;text-align:center"><button class="btn btn-ghost btn-sm" onclick="closeOv('item-ov')">Close</button></div>`;
+  showOv('item-ov');
+}
+let detailStars=0;
+function setDetailStar(n){ detailStars=n; for(let i=1;i<=5;i++){const b=document.getElementById('dstar_'+i);if(b)b.textContent=i<=n?'★':'☆';} }
+async function submitDetailReview(itemId){
+  const text=document.getElementById('detail-review')?.value||'';
+  if(!detailStars){toast('Select a rating','err');return;}
+  await api(`/api/menu/items/${itemId}/reviews`,'POST',{name:currentUser.name,stars:detailStars,text});
+  await loadCache(); openItemDetail(itemId); toast('Review submitted!','ok');
+}
+
+/* ═══════════════════════════════════════════════════════
+   CUSTOMER ORDERS — Fix #2: multi-order + request payment + dispute
+   Fix #4: customer can un-mark served items as disputed
+═══════════════════════════════════════════════════════ */
+async function renderCustOrders(p){
+  if(!currentSession){p.innerHTML='<div class="empty"><div class="empty-ic">🪑</div><div class="empty-t">No active session</div></div>';return;}
+  // Re-fetch session to get latest status
+  const sessions=await api('/api/sessions');
+  const sess=sessions.find(s=>s.id===currentSession.id);
+  if(sess) currentSession=sess; // update local state
+  const orders=await api(`/api/orders?session_id=${currentSession.id}`);
+  const allItems=orders.flatMap(o=>o.items);
+  const pendingDisputeCount=allItems.filter(i=>i.dispute).length;
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">My Orders</div><div class="live-pill">LIVE</div></div>
+  <div style="background:rgba(212,168,67,.08);border:1px solid rgba(212,168,67,.2);border-radius:var(--r);padding:12px;margin-bottom:1rem;display:flex;align-items:center;gap:12px">
+    <span style="font-size:24px">🪑</span>
+    <div style="flex:1">
+      <div style="font-weight:700">Table ${currentSession.table_num}</div>
+      <div style="font-size:11px;color:var(--mute2)">Session: ${currentSession.id} · ${currentSession.guests} guests</div>
+    </div>
+    ${currentSession.payment_requested?
+      `<span class="badge b-offer" style="animation:pulse 1.5s infinite">💳 Payment Requested</span>`:
+      `<button class="btn btn-gold btn-xs" onclick="custRequestPayment()">Request Bill 💳</button>`}
+  </div>
+  ${currentSession.payment_requested?`<div style="background:rgba(90,144,104,.08);border:1px solid rgba(90,144,104,.3);border-radius:var(--r);padding:12px;margin-bottom:1rem;font-size:13px">
+    <div style="font-weight:600;color:var(--sage);margin-bottom:4px">✅ Payment request sent to admin</div>
+    <div style="color:var(--mute2)">Please wait for admin to process your bill.</div>
+  </div>`:''}
+  ${orders.length?orders.map(o=>`
+  <div class="ocard">
+    <div class="ocard-hd">
+      <span class="oid">Order #${o.id.slice(-6)}</span>
+      <!-- Fix #5: correct local timestamp -->
+      <span style="font-size:12px;color:var(--mute2)">${ago(o.created_at)}</span>
+      <span class="badge b-${o.status}">${o.status}</span>
+    </div>
+    <div class="ocard-body">
+      ${o.items.map(i=>{
+        // Compute actual qty to receive (BOGO adds free items on top)
+        const mi2=menuItems.find(x=>x.id===i.item_id);
+        const iOfrs2=mi2?(mi2.offer_ids||[]).map(oid=>offers.find(x=>x.id===oid&&x.active)).filter(Boolean):[];
+        const iDets2=getItemOfferDetails(i,iOfrs2);
+        let actualServeQty=i.qty;
+        for(const d of iDets2){ if(d.offer&&d.offer.offer_type==='bogo') actualServeQty=d.actualQty; }
+        const freeExtra=actualServeQty-i.qty;
+        return `<div class="oitem ${i.dispute?'dispute-item':''}">
+        <div style="flex:1;min-width:0">
+          <span class="oitem-name">${i.emoji} ${i.item_name}</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px">
+            <div class="partial-progress">
+              <span>×${actualServeQty}${freeExtra>0?` <span style="color:var(--sage);font-size:10px">(+${freeExtra} free)</span>`:''}</span>
+              ${i.qty_ready>0?`<span style="color:var(--sage)">· ${i.qty_ready} ready</span>`:''}
+              ${i.qty_served>0?`<span style="color:var(--sky)">· ${i.qty_served} served</span>`:''}
+            </div>
+            <span class="badge b-${i.dispute?'dispute':i.status}">${i.dispute?'⚠️ Disputed':i.status}</span>
+            ${i.status==='served'&&!i.dispute?`<button class="btn btn-xs" style="background:rgba(184,74,90,.15);border:1px solid rgba(184,74,90,.3);color:var(--rose)" onclick="custDisputeItem('${i.id}',1)">Not received</button>`:''}
+            ${i.dispute?`<button class="btn btn-ghost btn-xs" onclick="custDisputeItem('${i.id}',0)">Mark as OK</button>`:''}
+          </div>
+        </div>
+        <span class="oitem-price">Rs.${i.price*i.qty}</span>
+      </div>`;}).join('')}
+    </div>
+  </div>`).join(''):`<div class="empty"><div class="empty-ic">🍽️</div><div class="empty-t">No orders yet</div><div class="empty-s">Browse Menu to order</div></div>`}`;
+}
+
+async function custRequestPayment(){
+  await api(`/api/sessions/${currentSession.id}/request_payment`,'POST');
+  toast('Payment request sent to admin! 💳','ok');
+  renderPanel('dashboard');
+}
+
+async function custDisputeItem(iid,flag){
+  await api(`/api/order_items/${iid}/dispute`,'POST',{dispute:flag});
+  renderPanel('dashboard');
+  toast(flag?'Reported to admin — they will check':'Resolved','ok');
+}
+
+/* ═══════════════════════════════════════════════════════
+   CUSTOMER BILL — bill approved gate, offer hints, confirm payment, rating
+═══════════════════════════════════════════════════════ */
+async function renderCustBill(p){
+  if(!currentSession){p.innerHTML='<div class="empty"><div class="empty-ic">💳</div><div class="empty-t">No active session</div></div>';return;}
+  const sessions=await api('/api/sessions');
+  const sess=sessions.find(s=>s.id===currentSession.id)||currentSession;
+  const bill=await api(`/api/bill/${currentSession.id}`);
+  const gross=bill.gross||0;
+  const isFinalized=sess.status==='closed';
+  const billApproved=sess.bill_approved||isFinalized;
+
+  // Compute discount only if admin has approved
+  const discResult=billApproved?
+    calcBillDiscount(gross,sess.admin_discount_type||'pct',sess.admin_discount_val||0,bill.items):
+    {discount:0,label:'',itemDiscount:0,billDiscount:0,billLabel:'',manualUsed:false};
+  const {discount,label}=discResult;
+  const net=billApproved?Math.max(0,gross-discount):gross;
+  const finalNet=isFinalized?(sess.net_amount||net):net;
+  const totalLabel=isFinalized?'Paid':billApproved?'Final Total':'Estimated Total';
+
+  // Bill-level offer hints for customer (Fix 5)
+  // Bill offer hints: eligibility on net after item discounts
+  const custItemDisc=discResult.itemDiscount||0;
+  const netForCustBillOffer=Math.max(0,gross-custItemDisc);
+  const allBillOfferRows=offers.filter(o=>o.active&&(o.offer_type==='bill_pct'||o.offer_type==='bill_flat'));
+  allBillOfferRows.sort((a,b)=>(b.min_bill-a.min_bill)||(b.value-a.value));
+  const eligibleRows=allBillOfferRows.filter(o=>netForCustBillOffer>=(o.min_bill||0));
+  const winnerRow=eligibleRows.length>0?eligibleRows[0]:null;
+  const notYetRows=allBillOfferRows.filter(o=>netForCustBillOffer<(o.min_bill||0));
+  let billOfferHtml='';
+  if(winnerRow){
+    const d=winnerRow.offer_type==='bill_pct'?Math.round(netForCustBillOffer*winnerRow.value/100):Number(winnerRow.value)||0;
+    billOfferHtml+=`<div style="background:rgba(90,144,104,.1);border:1px solid rgba(90,144,104,.3);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--sage)">🏷 <strong>${winnerRow.name}</strong> applied — saving Rs.${d}!</div>`;
+  }
+  const nextRow=notYetRows.length>0?notYetRows[notYetRows.length-1]:null;
+  if(nextRow){
+    const need=nextRow.min_bill-netForCustBillOffer;
+    billOfferHtml+=`<div style="background:rgba(212,168,67,.06);border:1px solid rgba(212,168,67,.2);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--gold)">💡 Rs.${need} more (after item offers) to unlock <strong>${nextRow.name}</strong> (${offerTypeLabel(nextRow)})</div>`;
+  }
+
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">My Bill</div></div>
+
+  ${billOfferHtml?`<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:1rem">${billOfferHtml}</div>`:''}
+
+  ${!billApproved&&!isFinalized?`<div style="background:rgba(200,122,42,.1);border:1px solid rgba(200,122,42,.3);border-radius:var(--r);padding:12px;margin-bottom:1rem">
+    <div style="font-weight:600;color:var(--amber)">⏳ Bill not yet finalised by admin</div>
+    <div style="font-size:12px;color:var(--mute2);margin-top:4px">Estimated bill shown below. Final amount will appear once admin approves.</div>
+  </div>`:''}
+  ${billApproved&&!isFinalized?`<div style="background:rgba(90,144,104,.08);border:1px solid rgba(90,144,104,.3);border-radius:var(--r);padding:12px;margin-bottom:1rem">
+    <div style="font-weight:600;color:var(--sage)">✅ Bill approved by admin!</div>
+    <div style="font-size:12px;color:var(--mute2);margin-top:3px">Please confirm payment below to close your session.</div>
+  </div>`:''}
+  ${isFinalized?`<div style="background:rgba(90,144,104,.08);border:1px solid rgba(90,144,104,.3);border-radius:var(--r);padding:12px;margin-bottom:1rem">
+    <div style="font-weight:600;color:var(--sage)">✅ Session closed — Thank you for dining!</div>
+  </div>`:''}
+
+  <div class="card">
+    <div class="card-hd"><div class="card-title">Table ${sess.table_num} — ${sess.customer_name}</div></div>
+    <div class="card-body">
+      ${bill.items.map(i=>{
+        const mi=menuItems.find(x=>x.id===i.item_id);
+        const iOffers=mi?(mi.offer_ids||[]).map(oid=>offers.find(x=>x.id===oid&&x.active)).filter(Boolean):[];
+        const iDetails=getItemOfferDetails(i,iOffers);
+        const grossLine=i.price*i.qty;
+        const iDisc=iDetails.reduce((s,d)=>s+d.discount,0);
+        const netLine=grossLine-iDisc;
+        const hasBiD=iDetails.some(d=>d.offer&&d.offer.offer_type==='bogo');
+        let actualQtyB=i.qty;
+        for(const d of iDetails){ if(d.offer&&d.offer.offer_type==='bogo') actualQtyB=d.actualQty; }
+        const nonBogoDiscB=iDetails.filter(d=>!d.offer||d.offer.offer_type!=='bogo').reduce((s,d)=>s+d.discount,0);
+        const amtDisplay=nonBogoDiscB>0
+          ?`<span style="text-decoration:line-through;color:var(--mute);font-size:11px;margin-right:4px">Rs.${grossLine}</span><strong style="color:var(--sage)">Rs.${grossLine-nonBogoDiscB}</strong>`
+          :`<strong>Rs.${grossLine}</strong>`;
+        // Show actualQty (incl. BOGO free) as the qty customer will receive
+        const showQty=hasBiD?actualQtyB:i.qty;
+        let html=`<div class="bill-row"><span style="font-weight:600">${i.emoji} ${i.item_name}</span><div style="display:flex;gap:6px;align-items:center"><span style="font-size:11px;color:var(--mute2)">×${showQty}${hasBiD&&actualQtyB>i.qty?` <span style="color:var(--sage);font-size:10px">(incl. ${actualQtyB-i.qty} free)</span>`:''} @ Rs.${i.price}</span>${amtDisplay}</div></div>`;
+        for(const d of iDetails) html+=`<div style="font-size:11px;color:var(--ember);padding:2px 0 3px 12px">🏷 ${d.label}</div>`;
+        return html;
+      }).join('')}
+      <hr class="div">
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mute2);margin-bottom:4px;font-weight:700"><span>Subtotal</span><span>Rs.${gross}</span></div>
+      ${billApproved&&discResult.itemDiscount>0?`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--sage);margin-bottom:3px"><span>🏷 Item Offers</span><span>−Rs.${discResult.itemDiscount}</span></div>`:''}
+      ${billApproved&&discResult.billDiscount>0?`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ember);margin-bottom:3px"><span>🏷 ${discResult.billLabel}</span><span>−Rs.${discResult.billDiscount}</span></div>`:''}
+      ${billApproved&&discResult.manualUsed?`<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--sage);margin-bottom:3px"><span>🏷 ${discResult.label}</span><span>−Rs.${discResult.discount}</span></div>`:''}
+      <div class="bill-total"><span>${totalLabel}</span><span>Rs.${finalNet}</span></div>
+      ${isFinalized?`<div style="margin-top:12px;font-size:12px;color:var(--sage)">✅ Paid via ${sess.pay_mode} · ${ago(sess.closed_at)}</div>`:''}
+    </div>
+  </div>
+
+  ${billApproved&&!isFinalized?`
+  <div style="background:rgba(212,168,67,.08);border:1px solid rgba(212,168,67,.3);border-radius:var(--r);padding:16px;margin-top:1rem;text-align:center">
+    <div style="font-size:28px;font-weight:900;color:var(--gold);font-family:var(--ff-d);margin-bottom:6px">Rs.${finalNet}</div>
+    <div style="font-size:12px;color:var(--mute2);margin-bottom:14px">Please pay at the admin counter and confirm below</div>
+    <button class="btn btn-sage btn-full" onclick="custConfirmPayment()">✅ I've Paid — Close My Session</button>
+  </div>`:''}
+
+  ${!sess.payment_requested&&!billApproved&&!isFinalized?`<button class="btn btn-amber btn-full" style="margin-top:.75rem" onclick="custRequestPayment()">Request Bill 💳</button>`:''}`;
+}
+
+// Customer confirms they have paid — close session + show rating overlay
+async function custConfirmPayment(){
+  const res=await api(`/api/sessions/${currentSession.id}/customer_confirm_payment`,'POST');
+  if(res&&res.ok){
+    showRatingOverlay();
+  } else {
+    toast('Could not confirm payment. Please ask admin.','err');
+  }
+}
+
+function showRatingOverlay(){
+  document.getElementById('rating-ov').style.display='flex';
+  // Pre-populate ordered items for item rating
+  const bill_items=document.getElementById('rating-items-list');
+  if(bill_items && currentSession){
+    api(`/api/bill/${currentSession.id}`).then(bill=>{
+      bill_items.innerHTML=(bill.items||[]).map(i=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(58,57,48,.2)">
+          <span style="font-size:13px">${i.emoji} ${i.item_name}</span>
+          <div id="istar_${i.item_id}" style="display:flex;gap:4px">
+            ${[1,2,3,4,5].map(n=>`<button onclick="setItemStar('${i.item_id}',${n})" data-item="${i.item_id}" data-val="${n}" style="font-size:18px;background:none;border:none;cursor:pointer;color:var(--mute)">☆</button>`).join('')}
+          </div>
+        </div>`).join('');
+    });
+  }
+  // Reset all rating fields
+  ratingData={items:{},service:0,behaviour:0,environment:0,advice:''};
+  ['srv','beh','env'].forEach(k=>{ for(let i=1;i<=5;i++){const b=document.getElementById(`rstar_${k}_${i}`);if(b)b.textContent='☆';b&&(b.style.color='var(--mute)');} });
+  const adv=document.getElementById('rating-advice'); if(adv) adv.value='';
+}
+let ratingData={items:{},service:0,behaviour:0,environment:0,advice:''};
+function setItemStar(itemId,n){
+  ratingData.items[itemId]=n;
+  const cont=document.getElementById('istar_'+itemId);
+  if(cont) cont.querySelectorAll('button').forEach(b=>{ const v=+b.dataset.val; b.textContent=v<=n?'★':'☆'; b.style.color=v<=n?'var(--gold)':'var(--mute)'; });
+}
+function setRatingStar(cat,n){
+  ratingData[cat]=n;
+  for(let i=1;i<=5;i++){
+    const b=document.getElementById(`rstar_${cat.slice(0,3)}_${i}`);
+    if(b){b.textContent=i<=n?'★':'☆'; b.style.color=i<=n?'var(--gold)':'var(--mute)';}
+  }
+}
+async function submitRating(){
+  if(currentSession){
+    await api(`/api/sessions/${currentSession.id}/rating`,'POST',{
+      items:ratingData.items, service:ratingData.service,
+      behaviour:ratingData.behaviour, environment:ratingData.environment,
+      advice:document.getElementById('rating-advice')?.value||''
+    });
+  }
+  closeOv('rating-ov');
+  toast('Thank you for your feedback! 🙏','ok');
+  // Update local session state so UI reflects closed
+  if(currentSession) currentSession.status='closed';
+  renderPanel('billing');
+}
+function skipRating(){
+  closeOv('rating-ov');
+  if(currentSession) currentSession.status='closed';
+  renderPanel('billing');
+}
+
+/* ═══════════════════════════════════════════════════════
+   WAITER
+═══════════════════════════════════════════════════════ */
+async function renderWaiterDash(p){
+  const orders=await api('/api/orders');
+  // Fix #3: Only show manually assigned orders
+  const mine=orders.filter(o=>o.waiter_id===currentUser.id&&o.status!=='closed');
+  const disputes=orders.flatMap(o=>o.items.filter(i=>i.dispute));
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">My Assignments</div><div class="live-pill">LIVE</div></div>
+  <div class="sgrid">
+    <div class="scard" style="--sc-color:var(--sky)"><div class="sc-val">${mine.length}</div><div class="sc-label">Assigned Orders</div></div>
+    <div class="scard" style="--sc-color:var(--rose)"><div class="sc-val">${disputes.length}</div><div class="sc-label">Disputes</div></div>
+  </div>
+  ${disputes.length?`<div class="card" style="border-color:rgba(184,74,90,.4);margin-bottom:1rem">
+    <div class="card-hd" style="background:rgba(184,74,90,.08)"><div class="card-title">⚠️ Customer Disputes (${disputes.length})</div></div>
+    <div class="card-body">${disputes.map(i=>`<div class="serve-row"><div><strong>${i.item_name}</strong> <span style="font-size:11px;color:var(--rose)">Not received by customer</span></div></div>`).join('')}</div>
+  </div>`:''}
+  ${mine.length?mine.map(o=>`<div class="kticket">
+    <div class="kt-hd">
+      <span class="oid">#${o.id.slice(-6)}</span>
+      <span style="font-size:12px;color:var(--mute2)">${o.customer_name} · T${o.table_num}</span>
+      <span class="kt-timer">${ago(o.created_at)}</span>
+    </div>
+    <div class="kt-body">
+      ${o.items.map(i=>`<div class="kt-item ${i.dispute?'dispute-item':''}">
+        <div><div class="kt-iname">${i.emoji} ${i.item_name} ${i.dispute?'<span class="badge b-dispute">⚠️ DISPUTE</span>':''}</div>
+        <div class="partial-progress"><span>Ord:${i.qty}</span>${i.qty_ready>0?`<span style="color:var(--sage)">Rdy:${i.qty_ready}</span>`:''}${i.qty_served>0?`<span style="color:var(--sky)">Srv:${i.qty_served}</span>`:''}</div></div>
+        <div style="display:flex;gap:5px;align-items:center">
+          <span class="badge b-${i.status}">${i.status}</span>
+          ${(i.status==='ready'||i.status==='partial_ready')&&i.qty_ready>i.qty_served?`<button class="btn btn-sage btn-xs" onclick="waiterServe('${i.id}',${i.qty_ready-i.qty_served})">Serve ${i.qty_ready-i.qty_served}</button>`:''}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`).join(''):`<div class="empty"><div class="empty-ic">🤵</div><div class="empty-t">No orders assigned</div><div class="empty-s">Admin will assign orders to you</div></div>`}`;
+}
+async function waiterServe(iid,qty){ await api(`/api/order_items/${iid}/served`,'POST',{qty_served:qty}); renderPanel(activeTab); toast('Marked served','ok'); }
+async function renderWaiterOrders(p){
+  const orders=await api('/api/orders');
+  const mine=orders.filter(o=>o.waiter_id===currentUser.id&&o.status!=='closed');
+  const all=orders.filter(o=>o.status!=='closed');
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">My Orders</div><div class="live-pill">LIVE</div></div>
+  <div class="sgrid">
+    <div class="scard" style="--sc-color:var(--sky)"><div class="sc-val">${mine.length}</div><div class="sc-label">Assigned to Me</div></div>
+    <div class="scard" style="--sc-color:var(--sage)"><div class="sc-val">${mine.filter(o=>o.items.some(i=>i.status==='ready'||i.status==='partial_ready')).length}</div><div class="sc-label">Ready to Serve</div></div>
+    <div class="scard" style="--sc-color:var(--amber)"><div class="sc-val">${mine.filter(o=>o.items.some(i=>i.status==='cooking')).length}</div><div class="sc-label">Cooking</div></div>
+  </div>
+  ${mine.length?mine.map(o=>`
+  <div class="ocard" style="margin-bottom:10px">
+    <div class="ocard-hd">
+      <span class="oid">#${o.id.slice(-6)}</span>
+      <span style="font-size:12px;color:var(--mute2)">${o.customer_name} · T${o.table_num} · ${ago(o.created_at)}</span>
+      <span class="badge b-${o.status}">${o.status}</span>
+    </div>
+    <div class="ocard-body">
+      ${o.items.map(i=>`
+      <div class="kt-item ${i.dispute?'dispute-item':''}">
+        <div>
+          <div class="kt-iname">${i.emoji} ${i.item_name} ${i.dispute?'<span class="badge b-dispute">⚠️ DISPUTE</span>':''}</div>
+          <div class="partial-progress">
+            <span>Ordered: <strong>${i.qty}</strong></span>
+            ${i.qty_ready>0?`<span style="color:var(--sage)">Ready: <strong>${i.qty_ready}</strong></span>`:''}
+            ${i.qty_served>0?`<span style="color:var(--sky)">Served: <strong>${i.qty_served}</strong></span>`:''}
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span class="badge b-${i.status}">${i.status}</span>
+          ${(i.status==='ready'||i.status==='partial_ready')&&i.qty_ready>i.qty_served?`<button class="btn btn-sage btn-xs" onclick="waiterServe('${i.id}',${i.qty_ready-i.qty_served})">🍽 Serve ${i.qty_ready-i.qty_served}</button>`:''}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`).join(''):`<div class="empty"><div class="empty-ic">🤵</div><div class="empty-t">No orders assigned</div><div class="empty-s">Admin will assign orders to you</div></div>`}`;
+}
+async function renderWaiterStats(p){
+  const data=await api(`/api/analytics/waiter/${currentUser.id}`);
+  const maxTable=data.table_counts[0]?.orders||1;
+  const maxDay=Math.max(...data.daily.map(d=>d.orders),1);
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">My Performance</div></div>
+  <div class="sgrid">
+    <div class="scard" style="--sc-color:var(--sky)"><div class="sc-val">${data.total_orders}</div><div class="sc-label">Total Orders Handled</div></div>
+    <div class="scard" style="--sc-color:var(--sage)"><div class="sc-val">${data.served_items}</div><div class="sc-label">Items Served</div></div>
+    <div class="scard" style="--sc-color:var(--amber)"><div class="sc-val">${data.avg_serve_time}</div><div class="sc-label">Avg Handle Time (min)</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem">
+    <div class="card"><div class="card-hd"><div class="card-title">📅 Daily Orders (Last 7 Days)</div></div>
+    <div class="card-body">${data.daily.map(d=>`<div class="chart-bar-h"><div class="cbh-label" style="width:60px">${d.date.slice(5)}</div><div class="cbh-track"><div class="cbh-fill" style="width:${Math.round(d.orders/maxDay*100)}%;background:var(--sky)"></div></div><div class="cbh-val">${d.orders}</div></div>`).join('')||'<div style="color:var(--mute2)">No data</div>'}</div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">🗺️ Tables Served</div></div>
+    <div class="card-body">${data.table_counts.map(t=>`<div class="chart-bar-h"><div class="cbh-label">Table ${t.table_num}</div><div class="cbh-track"><div class="cbh-fill" style="width:${Math.round(t.orders/maxTable*100)}%;background:var(--amber)"></div></div><div class="cbh-val">${t.orders}</div></div>`).join('')||'<div style="color:var(--mute2)">No data</div>'}</div></div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   KITCHEN
+═══════════════════════════════════════════════════════ */
+async function renderKitchenQueue(p){
+  const orders=await api('/api/orders');
+  const active=orders.filter(o=>['approved','cooking'].includes(o.status));
+  const allItems=active.flatMap(o=>o.items.filter(i=>!['served','closed'].includes(i.status)).map(i=>({...i,orderId:o.id,created:o.created_at,orderStatus:o.status})));
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">Kitchen Queue 🔥</div><div class="live-pill">LIVE</div></div>
+  <div class="sgrid">
+    <div class="scard" style="--sc-color:var(--ember)"><div class="sc-val">${allItems.filter(i=>i.status==='approved').length}</div><div class="sc-label">Awaiting Cooking</div></div>
+    <div class="scard" style="--sc-color:var(--amber)"><div class="sc-val">${allItems.filter(i=>i.status==='cooking').length}</div><div class="sc-label">Currently Cooking</div></div>
+    <div class="scard" style="--sc-color:var(--sage)"><div class="sc-val">${allItems.filter(i=>i.status==='ready'||i.status==='partial_ready').length}</div><div class="sc-label">Ready</div></div>
+  </div>
+  ${active.map(o=>`
+  <div class="kticket">
+    <div class="kt-hd">
+      <span class="oid">#${o.id.slice(-6)}</span>
+      <span style="font-size:12px;color:var(--mute2)">T${o.table_num} · ${o.customer_name}</span>
+      <span class="kt-timer">${ago(o.created_at)}</span>
+      <span class="badge b-${o.status}">${o.status}</span>
+      ${o.status==='approved'?`<button class="btn btn-amber btn-xs" onclick="startCooking('${o.id}')">🔥 Start Cooking</button>`:''}
+    </div>
+    <div class="kt-body">
+      ${o.items.filter(i=>!['served','closed'].includes(i.status)).map(i=>{
+        const mi=menuItems.find(x=>x.id===i.item_id);
+        const iOffers=mi?(mi.offer_ids||[]).map(oid=>offers.find(x=>x.id===oid&&x.active)).filter(Boolean):[];
+        // Compute actual qty to prepare (billed qty + BOGO free)
+        // BOGO: Buy N get M free → for every N bought, M are free.
+        // sets = floor(ordered_qty / buy_qty)
+        let prepQty=i.qty;
+        let offerNotes=[];
+        for(const o2 of iOffers){
+          if(o2.offer_type==='bogo'){
+            const bq=o2.buy_qty||1, gq=o2.get_qty||1;
+            const sets=Math.floor(i.qty/bq);
+            if(sets>0){
+              const freeQty=sets*gq;
+              prepQty=i.qty+freeQty;
+              offerNotes.push(`🎁 BOGO: Bill=${i.qty}, Prepare=${prepQty} (+${freeQty} free)`);
+            }
+          } else if(o2.offer_type==='item_flat'||o2.offer_type==='item_pct'||o2.offer_type==='item_qty_flat'||o2.offer_type==='item_qty_pct'){
+            offerNotes.push(`🏷 ${o2.name}: ${offerTypeLabel(o2)}`);
+          }
+        }
+        return `<div class="kt-item">
+          <div style="flex:1">
+            <div class="kt-iname">${i.emoji} ${i.item_name}</div>
+            <div class="partial-progress">
+              <span style="color:var(--cream)">Bill: <strong>${i.qty}</strong></span>
+              ${prepQty!==i.qty?`<span style="color:var(--gold);font-weight:700">Prepare: <strong>${prepQty}</strong></span>`:''}
+              ${i.qty_ready>0?`<span style="color:var(--sage)">Ready: <strong>${i.qty_ready}</strong></span>`:''}
+            </div>
+            ${offerNotes.map(n=>`<div style="font-size:10px;color:var(--ember);margin-top:2px">${n}</div>`).join('')}
+          </div>
+          <div class="kt-iqty" style="color:${prepQty!==i.qty?'var(--gold)':'var(--cream)'}">${prepQty}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <span class="badge b-${i.status}">${i.status}</span>
+            ${i.status==='cooking'||i.status==='approved'?
+              (i.qty_ready<i.qty?`<button class="btn btn-sage btn-xs" onclick="kitReadyPartial('${i.id}',${i.qty},${i.qty_ready})">✓ Partial</button><button class="btn btn-gold btn-xs" onclick="kitReadyAll('${i.id}',${i.qty})">✓✓ All Ready</button>`:`<span style="color:var(--sage);font-size:12px">✓ All ready</span>`)
+              :''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`).join('')||'<div class="empty"><div class="empty-ic">✅</div><div class="empty-t">Queue is clear!</div></div>'}`;
+}
+async function startCooking(oid){
+  await api(`/api/orders/${oid}/start_cooking`,'POST');
+  renderPanel(activeTab); toast('Cooking started 🔥','ok');
+}
+async function kitReadyAll(iid,qty){ await api(`/api/order_items/${iid}/ready`,'POST',{qty_ready:qty}); renderPanel(activeTab); toast('All ready!','ok'); }
+function kitReadyPartial(iid,total,ready){
+  const cnt=prompt(`How many ready? (${total-ready} remaining)`,total-ready);
+  if(cnt===null) return;
+  api(`/api/order_items/${iid}/ready`,'POST',{qty_ready:Math.min(ready+(+cnt),total)}).then(()=>{renderPanel(activeTab);toast(`${cnt} marked ready`,'ok');});
+}
+async function renderKitchenOrders(p){ return renderAdminOrders(p); }
+async function renderKitchenStats(p){
+  const data=await api('/api/analytics/kitchen');
+  const maxItem=data.items_by_name[0]?.total_qty||1;
+  const maxDay=Math.max(...data.daily.map(d=>d.completed),1);
+  p.innerHTML=`
+  <div class="sh"><div class="sh-title">Kitchen Analytics</div></div>
+  <div class="sgrid">
+    <div class="scard" style="--sc-color:var(--ember)"><div class="sc-val">${data.total_cooked}</div><div class="sc-label">Total Items Cooked</div></div>
+    <div class="scard" style="--sc-color:var(--amber)"><div class="sc-val">${data.cooking_now}</div><div class="sc-label">Currently Cooking</div></div>
+    <div class="scard" style="--sc-color:var(--rose)"><div class="sc-val">${data.pending_items}</div><div class="sc-label">Pending Items</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem">
+    <div class="card"><div class="card-hd"><div class="card-title">🏆 Top Items by Volume</div></div>
+    <div class="card-body">${data.items_by_name.map(it=>`<div class="chart-bar-h"><div class="cbh-label">${it.item_name}</div><div class="cbh-track"><div class="cbh-fill" style="width:${Math.round(it.total_qty/maxItem*100)}%;background:var(--ember)"></div></div><div class="cbh-val">${it.total_qty}</div></div>`).join('')||'<div style="color:var(--mute2)">No data</div>'}</div></div>
+    <div class="card"><div class="card-hd"><div class="card-title">📅 Daily Items (Last 7 Days)</div></div>
+    <div class="card-body">${data.daily.map(d=>`<div class="chart-bar-h"><div class="cbh-label" style="width:60px">${d.date.slice(5)}</div><div class="cbh-track"><div class="cbh-fill" style="width:${Math.round(d.completed/maxDay*100)}%;background:var(--gold)"></div></div><div class="cbh-val">${d.completed}</div></div>`).join('')||'<div style="color:var(--mute2)">No data</div>'}</div></div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   PRINT
+═══════════════════════════════════════════════════════ */
+async function printBill(sid){
+  const bill=await api(`/api/bill/${sid}`);
+  const sess=bill.session, info=bill.info, items=bill.items;
+  const gross=bill.gross||0;
+  const printDiscResult=calcBillDiscount(gross,sess.admin_discount_type||'pct',sess.admin_discount_val||0,items);
+  const {discount}=printDiscResult;
+  const net=Math.max(0,gross-discount);
+  const finalNet=sess.status==='closed'?(sess.net_amount||net):net;
+  const now=new Date().toLocaleString('en-IN');
+
+  let itemRows='';
+  for(const i of items){
+    const mi=menuItems.find(x=>x.id===i.item_id);
+    const iOffers=mi?(mi.offer_ids||[]).map(oid=>offers.find(x=>x.id===oid&&x.active)).filter(Boolean):[];
+    const iDetails=getItemOfferDetails(i,iOffers);
+    let billQty=i.qty, actualQty=i.qty;
+    for(const d of iDetails){
+      if(d.offer&&d.offer.offer_type==='bogo'){
+        billQty=d.billedQty; actualQty=d.actualQty;
+      }
+    }
+    const grossLine=i.price*i.qty;
+    const iDisc=iDetails.reduce((s,d)=>s+d.discount,0);
+    const netLine=grossLine-iDisc;
+    itemRows+=`<div class="p-row" style="font-weight:bold;align-items:baseline"><span style="flex:2">${i.emoji} ${i.item_name}</span><span style="text-align:center;min-width:28px">${billQty}${actualQty!==billQty?`<sup>+${actualQty-billQty}f</sup>`:''}</span><span style="text-align:right;min-width:48px">Rs.${i.price}</span><span style="text-align:right;font-weight:bold;min-width:58px">${iDisc>0?`<s style="font-size:9px;color:#999">Rs.${grossLine}</s> Rs.${netLine}`:`Rs.${grossLine}`}</span></div>`;
+    // Item-level offer lines below item
+    for(const d of iDetails){
+      itemRows+=`<div style="padding-left:10px;font-size:10px;color:#333;margin-bottom:2px;font-style:italic">  ↳ 🏷 ${d.label} → -Rs.${d.discount}</div>`;
+    }
+  }
+  
+  const paidAmount=sess.status==='closed'?sess.net_amount:null;
+  const refundAmount=paidAmount&&paidAmount>finalNet?paidAmount-finalNet:null;
+
+  document.getElementById('print-area').innerHTML=`
+  <div class="print-receipt">
+    ${info?.print_header?`<div class="p-center">${info.print_header}</div>`:''}
+    <h1>${info?.name||'Restaurant'}</h1>
+    ${info?.tagline?`<div class="p-center">${info.tagline}</div>`:''}
+    <div class="p-center" style="font-size:10px">${info?.address||''}</div>
+    <div class="p-center" style="font-size:10px">${info?.phone||''}</div>
+    ${info?.fssai?`<div class="p-center" style="font-size:10px">FSSAI: ${info.fssai}</div>`:''}
+    ${info?.gst?`<div class="p-center" style="font-size:10px">GST: ${info.gst}</div>`:''}
+    <div class="p-line"></div>
+    <div class="p-row"><span>${sess.customer_name}</span><span>T${sess.table_num}</span></div>
+    <div class="p-row" style="font-size:10px"><span>${sid}</span><span>${now}</span></div>
+    <div class="p-line"></div>
+    <div class="p-row" style="font-size:10px;font-weight:bold;border-bottom:1px dashed #ccc;padding-bottom:3px;margin-bottom:3px">
+      <span style="flex:2">Item</span><span style="text-align:center;min-width:30px">Qty</span><span style="text-align:right;min-width:50px">Rate</span><span style="text-align:right;min-width:60px">Amount</span>
+    </div>
+    ${itemRows}
+    <div class="p-line"></div>
+    <div class="p-row" style="font-weight:bold"><span>Subtotal</span><span style="font-weight:bold">Rs.${gross}</span></div>
+    ${printDiscResult.itemDiscount>0?`<div class="p-row"><span>🏷 Item Offers</span><span>-Rs.${printDiscResult.itemDiscount}</span></div>`:''}
+    ${printDiscResult.billDiscount>0?`<div class="p-row"><span>🏷 ${printDiscResult.billLabel}</span><span>-Rs.${printDiscResult.billDiscount}</span></div>`:''}
+    ${printDiscResult.manualUsed?`<div class="p-row"><span>Discount (${printDiscResult.label})</span><span style="font-weight:bold">-Rs.${printDiscResult.discount}</span></div>`:''}
+    <div class="p-line"></div>
+    <div style="text-align:center;margin:8px 0">
+      <div style="font-size:18px;font-weight:900">TOTAL: Rs.${finalNet}</div>
+    </div>
+    <div class="p-line"></div>
+    ${paidAmount?`<div class="p-row p-total" style="font-weight:bold"><span>Amount Paid</span><span>Rs.${paidAmount}</span></div>`:''}
+    ${refundAmount?`<div class="p-row" style="font-weight:bold;color:#d44"><span>⬅ REFUND</span><span>Rs.${refundAmount}</span></div>`:''}
+    ${sess.pay_mode?`<div class="p-row" style="font-size:10px"><span>Payment Mode</span><span>${sess.pay_mode}</span></div>`:''}
+    <div class="p-line"></div>
+    <div class="p-center" style="font-size:10px">${info?.print_footer||'Thank you for dining with us!'}</div>
+    <div class="p-center" style="font-size:9px;margin-top:4px">Powered by SAVEUR Restaurant OS</div>
+  </div>`;
+  window.print();
+}
+
+/* ═══════════════════════════════════════════════════════
+   HELPERS — Fix #5: ago() uses local time correctly
+═══════════════════════════════════════════════════════ */
+function ago(iso){
+  if(!iso) return '—';
+  // Handle both ISO with and without timezone
+  let d;
+  try {
+    // If iso has no timezone info, treat as local
+    if(iso.indexOf('Z')===-1&&iso.indexOf('+')===-1&&iso.length>10){
+      // Python datetime.now().isoformat() — already local, no 'Z'
+      d=new Date(iso);
+    } else {
+      d=new Date(iso);
+    }
+    if(isNaN(d.getTime())) return iso.slice(0,16);
+  } catch(e){ return iso.slice(0,16); }
+  const diff=Date.now()-d.getTime();
+  if(diff<0) return 'just now'; // future (clock skew)
+  if(diff<60000) return 'just now';
+  if(diff<3600000) return Math.floor(diff/60000)+'m ago';
+  if(diff<86400000) return Math.floor(diff/3600000)+'h ago';
+  return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+function v(id){ return document.getElementById(id)?.value||''; }
+function showOv(id){ document.getElementById(id).style.display='flex'; }
+function closeOv(id){ document.getElementById(id).style.display='none'; }
+function toast(msg,type='info'){
+  const c=document.getElementById('toasts');
+  const el=document.createElement('div');
+  el.className=`toast toast-${type}`;
+  const ic={ok:'✅',err:'❌',info:'ℹ️',warn:'⚠️'};
+  el.innerHTML=`<span>${ic[type]||'ℹ️'}</span><span style="flex:1">${msg}</span>`;
+  c.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(30px)';el.style.transition='all .3s';setTimeout(()=>el.remove(),300);},3500);
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') ['login-ov','cart-ov','item-ov','book-ov','qr-ov','pay-ov','custpay-ov','additem-ov','crud-ov','assign-ov','bill-view-ov','rating-ov'].forEach(id=>{const el=document.getElementById(id);if(el&&el.style.display!=='none')closeOv(id);});
+  if(e.key==='Enter'&&document.getElementById('login-ov')?.style.display!=='none') doLogin();
+});
+
+// Auto-refresh every 5s (but don't re-render if an input is focused — Fix #9)
+setInterval(async()=>{
+  if(!currentRole) return;
+  // Don't auto-refresh if user is typing in search
+  const focused=document.activeElement;
+  if(focused&&(focused.tagName==='INPUT'||focused.tagName==='TEXTAREA')) return;
+  await loadCache();
+  renderPanel(activeTab);
+  updateCartBar();
+},5000);
+</script>
+</body>
+</html>
